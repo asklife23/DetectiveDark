@@ -110,9 +110,11 @@ class ContentValidator {
     }
     for (final note in checks.notes.values) {
       final where = 'note ${note.id}';
-      run
-        ..text(where, note.titleKey)
-        ..text(where, note.bodyKey);
+      run.text(where, note.titleKey);
+      if (note.pages.isEmpty) run.add(where, 'has no pages');
+      for (final page in note.pages) {
+        run.text(where, page);
+      }
       final seen = <String>{};
       for (final entry in note.entries) {
         if (!seen.add(entry.id)) {

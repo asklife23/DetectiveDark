@@ -161,4 +161,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemOpen => 'Open';
+
+  @override
+  String notebookPageOf(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get notebookNextPage => 'Next page';
+
+  @override
+  String get notebookPreviousPage => 'Previous page';
 }

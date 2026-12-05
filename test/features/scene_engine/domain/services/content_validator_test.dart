@@ -49,7 +49,7 @@ const _notes = {
     id: 'memo',
     category: NoteCategory.document,
     titleKey: 'memo_title',
-    bodyKey: 'memo_body',
+    pages: ['memo_body'],
   ),
 };
 
@@ -796,7 +796,7 @@ void main() {
       id: 'person_gardener',
       category: NoteCategory.person,
       titleKey: 'memo_title',
-      bodyKey: 'memo_body',
+      pages: ['memo_body'],
       entries: [
         NoteEntryDefinition(id: 'saw_light', textKey: 'say_locked'),
         NoteEntryDefinition(id: 'owes_money', textKey: 'label'),
@@ -829,7 +829,7 @@ void main() {
         id: 'person_gardener',
         category: NoteCategory.person,
         titleKey: 'memo_title',
-        bodyKey: 'memo_body',
+        pages: ['memo_body'],
         entries: [
           NoteEntryDefinition(id: 'saw_light', textKey: 'say_locked'),
           NoteEntryDefinition(id: 'saw_light', textKey: 'label'),
@@ -847,7 +847,7 @@ void main() {
         id: 'person_cook',
         category: NoteCategory.person,
         titleKey: 'memo_title',
-        bodyKey: 'memo_body',
+        pages: ['memo_body'],
         entries: [NoteEntryDefinition(id: 'saw_light', textKey: 'label')],
       );
 
@@ -859,7 +859,7 @@ void main() {
         id: 'person_gardener',
         category: NoteCategory.person,
         titleKey: 'memo_title',
-        bodyKey: 'memo_body',
+        pages: ['memo_body'],
         entries: [NoteEntryDefinition(id: 'saw_light', textKey: 'no_text')],
       );
 

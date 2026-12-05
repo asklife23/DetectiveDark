@@ -25,6 +25,7 @@ NoteDto _$NoteDtoFromJson(Map<String, dynamic> json) =>
           'category',
           'titleKey',
           'bodyKey',
+          'pages',
           'imageAsset',
           'entries',
         ],
@@ -36,7 +37,11 @@ NoteDto _$NoteDtoFromJson(Map<String, dynamic> json) =>
           (v) => $enumDecode(_$NoteCategoryEnumMap, v),
         ),
         titleKey: $checkedConvert('titleKey', (v) => v as String),
-        bodyKey: $checkedConvert('bodyKey', (v) => v as String),
+        bodyKey: $checkedConvert('bodyKey', (v) => v as String?),
+        pages: $checkedConvert(
+          'pages',
+          (v) => (v as List<dynamic>?)?.map((e) => e as String).toList(),
+        ),
         imageAsset: $checkedConvert('imageAsset', (v) => v as String?),
         entries: $checkedConvert(
           'entries',

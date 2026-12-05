@@ -40,6 +40,7 @@ class NotebookState extends Equatable {
     this.selectedNoteId,
     this.highlightedLineId,
     this.updatePulse = 0,
+    this.page = 0,
   });
 
   /// Every collected note, in the order it was found.
@@ -66,6 +67,10 @@ class NotebookState extends Equatable {
   /// button plays a short pulse when this changes.
   final int updatePulse;
 
+  /// The open page of the selected note, from 0 (plan 5.9). Interface
+  /// state: never saved, back to the first page with another note.
+  final int page;
+
   /// The number on the badge of the notebook button.
   int get unreadCount => entries.where((entry) => !entry.isRead).length;
 
@@ -91,6 +96,7 @@ class NotebookState extends Equatable {
     selectedNoteId,
     highlightedLineId,
     updatePulse,
+    page,
   ];
 }
 
@@ -195,11 +201,24 @@ class NotebookCubit extends Cubit<NotebookState> {
     if (result case Failed(:final failure)) addError(failure);
   }
 
+  /// Turns to the next page of the selected note; nothing past the last.
+  void nextPage() => _turnTo(state.page + 1);
+
+  /// Turns back one page; nothing before the first.
+  void previousPage() => _turnTo(state.page - 1);
+
+  void _turnTo(int page) {
+    final pages = state.selectedEntry?.note.pages.length ?? 0;
+    if (page < 0 || page >= pages || page == state.page) return;
+    emit(_copy(page: page));
+  }
+
   NotebookState _copy({
     List<NotebookEntry>? entries,
     bool? isOpen,
     bool? isSelecting,
     int? updatePulse,
+    int? page,
     bool keepHighlight = true,
   }) {
     return NotebookState(
@@ -210,6 +229,7 @@ class NotebookCubit extends Cubit<NotebookState> {
       selectedNoteId: state.selectedNoteId,
       highlightedLineId: keepHighlight ? state.highlightedLineId : null,
       updatePulse: updatePulse ?? state.updatePulse,
+      page: page ?? state.page,
     );
   }
 

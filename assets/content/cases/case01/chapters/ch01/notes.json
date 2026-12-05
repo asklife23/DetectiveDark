@@ -11,7 +11,7 @@
       "id": "strongbox_ledger",
       "category": "document",
       "titleKey": "note_strongbox_ledger_title",
-      "bodyKey": "note_strongbox_ledger_body"
+      "pages": ["note_strongbox_ledger_p1", "note_strongbox_ledger_p2"]
     },
     {
       "id": "person_pharmacist",

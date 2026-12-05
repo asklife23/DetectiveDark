@@ -19,14 +19,16 @@ class NoteEntryDto {
 }
 
 /// JSON form of a [NoteDefinition]. `category` is one of `document`,
-/// `observation`, `person`.
+/// `observation`, `person`. The text is either one `bodyKey` or a list of
+/// `pages` (plan 5.9): exactly one of the two.
 @JsonSerializable()
 class NoteDto {
   const NoteDto({
     required this.id,
     required this.category,
     required this.titleKey,
-    required this.bodyKey,
+    this.bodyKey,
+    this.pages,
     this.imageAsset,
     this.entries = const [],
   });
@@ -37,18 +39,33 @@ class NoteDto {
   final String id;
   final NoteCategory category;
   final String titleKey;
-  final String bodyKey;
+  final String? bodyKey;
+  final List<String>? pages;
   final String? imageAsset;
   final List<NoteEntryDto> entries;
 
-  NoteDefinition toEntity() => NoteDefinition(
-    id: id,
-    category: category,
-    titleKey: titleKey,
-    bodyKey: bodyKey,
-    imageAsset: imageAsset,
-    entries: List.unmodifiable(entries.map((entry) => entry.toEntity())),
-  );
+  /// Throws a [FormatException] unless exactly one of `bodyKey` and
+  /// `pages` is given. An empty `pages` list is the validator's to report.
+  NoteDefinition toEntity() {
+    final pageKeys = switch ((bodyKey, pages)) {
+      (final String body, null) => [body],
+      (null, final List<String> pages) => pages,
+      (null, null) => throw FormatException(
+        'note "$id" needs either "bodyKey" or "pages"',
+      ),
+      _ => throw FormatException(
+        'note "$id" has both "bodyKey" and "pages"; use one',
+      ),
+    };
+    return NoteDefinition(
+      id: id,
+      category: category,
+      titleKey: titleKey,
+      pages: List.unmodifiable(pageKeys),
+      imageAsset: imageAsset,
+      entries: List.unmodifiable(entries.map((entry) => entry.toEntity())),
+    );
+  }
 }
 
 /// One entry of `noteExtensions`: lines a later chapter adds to a note of
@@ -80,7 +97,7 @@ class NoteExtensionDto {
       id: target.id,
       category: target.category,
       titleKey: target.titleKey,
-      bodyKey: target.bodyKey,
+      pages: target.pages,
       imageAsset: target.imageAsset,
       entries: List.unmodifiable([...target.entries, ...added]),
     );

@@ -1347,7 +1347,7 @@ etkileşimlerinin ADR'leri kendi adımlarında yazılır). Devlog: `docs/devlog/
   **Kabul kriterleri:** İki yarım her iki sırayla da birleşiyor; ilgisiz iki eşya yalnızca genel tepki veriyor.
   **Commit:** `feat(inventory): combine items and open an item from its card`
 
-### [ ] 5.9 Sayfalı not
+### [x] 5.9 Sayfalı not
 **Amaç:** Çok sayfalı belgeler (günlük) defterde sayfa sayfa okunsun.
 **Yapılacaklar:**
 - `notes.json`'da nota opsiyonel `pages` (metin anahtarı listesi): `{"id": "strongbox_ledger", "category":

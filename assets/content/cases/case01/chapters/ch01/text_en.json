@@ -69,7 +69,8 @@
     "note_hall_letter_body": "You were told what would happen if you kept the ledger.\n\nMidnight. Come alone, and leave the door on the latch.\n\nThere is no signature. The ink is still sharp.",
 
     "note_strongbox_ledger_title": "Ledger from the strongbox",
-    "note_strongbox_ledger_body": "Columns of small sums, in a careful hand. Every Friday the same entry: \"Café — 12\".\n\nThe last line is dated a week ago and left unfinished.",
+    "note_strongbox_ledger_p1": "Columns of small sums, in a careful hand. Every Friday the same entry: \"Café — 12\".\n\nThe sums grow from week to week, as if somebody were raising a price.",
+    "note_strongbox_ledger_p2": "The last page has a single line, dated a week ago: \"Café — paid in full.\"\n\nBelow it, pressed hard enough to tear the paper, the line was crossed out.",
 
     "note_person_pharmacist_title": "The pharmacist",
     "note_person_pharmacist_body": "Runs the pharmacy on the market square. Chooses every word before he lets it go.",

@@ -387,6 +387,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get itemOpen;
+
+  /// Notebook: which page of a note with several pages is open, e.g. '2 / 5'.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} / {total}'**
+  String notebookPageOf(int current, int total);
+
+  /// Notebook: tooltip of the button that turns to the next page of a note.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get notebookNextPage;
+
+  /// Notebook: tooltip of the button that turns back to the previous page of a note.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get notebookPreviousPage;
 }
 
 class _AppLocalizationsDelegate

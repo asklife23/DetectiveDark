@@ -198,5 +198,21 @@
   "itemOpen": "Open",
   "@itemOpen": {
     "description": "Examine card of an inventory item: button that opens the item (an envelope, a box) to see what is inside."
+  },
+  "notebookPageOf": "{current} / {total}",
+  "@notebookPageOf": {
+    "description": "Notebook: which page of a note with several pages is open, e.g. '2 / 5'.",
+    "placeholders": {
+      "current": {"type": "int", "example": "2"},
+      "total": {"type": "int", "example": "5"}
+    }
+  },
+  "notebookNextPage": "Next page",
+  "@notebookNextPage": {
+    "description": "Notebook: tooltip of the button that turns to the next page of a note."
+  },
+  "notebookPreviousPage": "Previous page",
+  "@notebookPreviousPage": {
+    "description": "Notebook: tooltip of the button that turns back to the previous page of a note."
   }
 }

@@ -53,7 +53,7 @@ const _notes = {
     id: 'person_baker',
     category: NoteCategory.person,
     titleKey: 'file_title',
-    bodyKey: 'file_body',
+    pages: ['file_body'],
     entries: [NoteEntryDefinition(id: 'said_so', textKey: 'file_line')],
   ),
 };

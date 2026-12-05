@@ -8,11 +8,17 @@ import 'package:flutter/material.dart';
 /// The right page of the notebook: the selected note with its title, its
 /// text and, below, the lines it has gained so far (ADR 0015), oldest
 /// first.
+///
+/// A note with several pages (a diary, plan 5.9) shows one page at a time
+/// with buttons to turn and "2 / 5"; its lines stay below every page.
 class NotePage extends StatelessWidget {
   const NotePage({
     required this.entry,
     this.highlightedLineId,
     this.onShow,
+    this.page = 0,
+    this.onNextPage,
+    this.onPreviousPage,
     super.key,
   });
 
@@ -29,6 +35,12 @@ class NotePage extends StatelessWidget {
   /// When set, the page offers a "Show" button that calls this with the ID
   /// of the note (the notebook was opened to pick evidence).
   final ValueChanged<String>? onShow;
+
+  /// The open page of a note with several pages, from 0.
+  final int page;
+
+  final VoidCallback? onNextPage;
+  final VoidCallback? onPreviousPage;
 
   @override
   Widget build(BuildContext context) {
@@ -52,11 +64,13 @@ class NotePage extends StatelessWidget {
     }
 
     final texts = context.storyTexts;
+    final pages = entry.note.pages;
+    final pageIndex = page.clamp(0, pages.length - 1);
     final bodyStyle = textTheme.titleSmall?.copyWith(
       color: AppColors.ink,
       height: _bodyLineHeight,
     );
-    final page = SingleChildScrollView(
+    final text = SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,7 +80,7 @@ class NotePage extends StatelessWidget {
             style: textTheme.titleLarge?.copyWith(color: AppColors.ink),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(texts.text(entry.note.bodyKey), style: bodyStyle),
+          Text(texts.text(pages[pageIndex]), style: bodyStyle),
           for (final line in entry.lines)
             _NoteLine(
               key: line.id == highlightedLineId ? highlightKey : null,
@@ -78,23 +92,77 @@ class NotePage extends StatelessWidget {
       ),
     );
 
-    if (onShow == null) return page;
-    // Picking evidence: the button stays under the text, always in reach.
+    if (onShow == null && !entry.note.isPaged) return text;
+    // The page turner and the "Show" button stay under the text, always in
+    // reach.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: page),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.ink,
-              foregroundColor: AppColors.paper,
-            ),
-            onPressed: () => onShow(entry.note.id),
-            icon: const Icon(Icons.front_hand_outlined),
-            label: Text(context.l10n.notebookShowButton),
+        Expanded(child: text),
+        if (entry.note.isPaged)
+          _PageTurner(
+            page: pageIndex,
+            pageCount: pages.length,
+            onNext: onNextPage,
+            onPrevious: onPreviousPage,
           ),
+        if (onShow != null)
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.ink,
+                foregroundColor: AppColors.paper,
+              ),
+              onPressed: () => onShow(entry.note.id),
+              icon: const Icon(Icons.front_hand_outlined),
+              label: Text(context.l10n.notebookShowButton),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// "‹ 2 / 5 ›" under the text of a note with several pages.
+class _PageTurner extends StatelessWidget {
+  const _PageTurner({
+    required this.page,
+    required this.pageCount,
+    required this.onNext,
+    required this.onPrevious,
+  });
+
+  final int page;
+  final int pageCount;
+  final VoidCallback? onNext;
+  final VoidCallback? onPrevious;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton(
+          tooltip: l10n.notebookPreviousPage,
+          color: AppColors.ink,
+          disabledColor: AppColors.paperShade,
+          onPressed: page > 0 ? onPrevious : null,
+          icon: const Icon(Icons.chevron_left),
+        ),
+        Text(
+          l10n.notebookPageOf(page + 1, pageCount),
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(color: AppColors.inkFaded),
+        ),
+        IconButton(
+          tooltip: l10n.notebookNextPage,
+          color: AppColors.ink,
+          disabledColor: AppColors.paperShade,
+          onPressed: page < pageCount - 1 ? onNext : null,
+          icon: const Icon(Icons.chevron_right),
         ),
       ],
     );

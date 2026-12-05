@@ -96,6 +96,19 @@ Future<void> playPuzzleSteps(
   expect(keypad, findsNothing);
   expect(says('Empty now'), findsOneWidget);
 
+  // 23. The ledger is a note with two pages: it turns forward and back.
+  await tap(find.byTooltip(l10n.notebookTooltip));
+  await tap(find.text(l10n.notebookTabDocuments));
+  await tap(find.text('Ledger from the strongbox'));
+  expect(find.text('1 / 2'), findsOneWidget);
+  expect(find.textContaining('Every Friday the same entry'), findsOneWidget);
+  await tap(find.byTooltip(l10n.notebookNextPage));
+  expect(find.text('2 / 2'), findsOneWidget);
+  expect(find.textContaining('paid in full'), findsOneWidget);
+  await tap(find.byTooltip(l10n.notebookPreviousPage));
+  expect(find.text('1 / 2'), findsOneWidget);
+  await tap(find.byTooltip(l10n.closeTooltip));
+
   // 24. The other half lies on the café table in the market. With one
   //     half selected, a tap on the other joins them: both leave the
   //     panel, the taped photograph arrives.

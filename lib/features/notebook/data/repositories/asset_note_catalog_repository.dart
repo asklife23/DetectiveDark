@@ -42,7 +42,13 @@ class AssetNoteCatalogRepository implements NoteCatalogRepository {
         for (final (file, content) in files) {
           mergeUnique(
             notes,
-            content.notes.map((note) => MapEntry(note.id, note.toEntity())),
+            inContentFile(
+              file,
+              () => [
+                for (final note in content.notes)
+                  MapEntry(note.id, note.toEntity()),
+              ],
+            ),
             file: file,
             kind: 'note',
           );

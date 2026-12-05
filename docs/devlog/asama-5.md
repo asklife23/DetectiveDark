@@ -84,3 +84,25 @@
   aynı dosyanın farklı kısımlarını okur. Bir de **GlobalKey** dersi: bir `GlobalKey` ağaçta aynı anda yalnızca bir
   yerde olabilir. Geçiş animasyonu (`AnimatedSwitcher`) eski ve yeni listeyi bir an birlikte çizdiğinde aynı anahtar
   iki yerde oluyordu; çözüm anahtarı "isme" değil "örneğe" bağlamak oldu.
+
+### Adım 5.9 — Sayfalı not (2026-12-05)
+- **Ne yaptık:** Çok sayfalı belgeler (günlük, defter) not defterinde sayfa sayfa okunuyor. `notes.json`'da bir not
+  ya tek `bodyKey` ya da `pages` (metin anahtarı listesi) taşır; ikisi birden veya hiçbiri yükleme hatasıdır. Domain'de
+  not her zaman bir sayfa listesidir (tek gövde = tek sayfa), böylece arayüz iki ayrı durumu bilmek zorunda kalmaz.
+  Defterde ileri / geri düğmeleri ve "2 / 5" göstergesi var; hangi sayfada olunduğu arayüz durumudur (kaydedilmez,
+  başka not açılınca ilk sayfaya döner). Kişi dosyalarındaki satırlar her sayfanın altında görünür. Demo: kasadan
+  çıkan defter iki sayfa.
+- **Neden:** Uzun bir belgeyi tek kaydırmalı metinde okumak hem yorucu hem de "sayfa çevirme" hissini kaybettirir;
+  hikaye ilerideki bölümlerde günlük gibi belgeler kullanacak. Not bir bütün olarak kanıttır: suçlamada sayfa değil
+  not seçilir, bu yüzden kayıt şekli hiç değişmedi.
+- **Önemli dosyalar:** `lib/features/notebook/domain/entities/note_definition.dart` (`pages`),
+  `lib/features/notebook/data/models/note_dto.dart`, `lib/features/notebook/presentation/cubit/notebook_cubit.dart`
+  (`nextPage`, `previousPage`), `lib/features/notebook/presentation/widgets/note_page.dart`,
+  `test/features/notebook/paged_notes_test.dart`.
+- **Telefonda nasıl test edilir:** dev ile çalıştır → kasayı aç (`1742`) → not defterini aç → "Documents" →
+  "Ledger from the strongbox" → altta "1 / 2" ve oklar; sağ ok → ikinci sayfa, sol ok → birinci. Mektup gibi tek
+  sayfalı notlarda ok görünmemeli.
+- **Öğrenme notu:** **Veriyi tek biçime normalleştirmek:** JSON iki biçim kabul ediyor (yazar için rahat), ama veri
+  katmanı onu domain'e tek biçimde (her zaman liste) veriyor. Böylece "tek gövde mi, sayfalı mı?" sorusu yalnızca bir
+  yerde (DTO'da) sorulur; arayüz ve doğrulayıcı her notu aynı şekilde işler. Dart 3'ün **kayıt (record) desen
+  eşleştirmesi** (`switch ((bodyKey, pages))`) "tam olarak biri" kuralını dört durumu tek tek yazarak okunur kıldı.
