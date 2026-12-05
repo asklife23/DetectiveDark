@@ -42,12 +42,38 @@ final class TransitionFinished extends SceneEvent {
 /// Open the inspection panel from outside the scene (the examine card of
 /// an inventory item).
 final class InspectionRequested extends SceneEvent {
-  const InspectionRequested(this.inspection);
+  const InspectionRequested(this.inspection, {this.itemId});
 
   final InspectionDefinition inspection;
 
+  /// The carried item the card shows, if it is an examine card: the panel
+  /// then offers "Open" while the item has a rule for it (ADR 0024).
+  final String? itemId;
+
   @override
-  List<Object?> get props => [inspection];
+  List<Object?> get props => [inspection, itemId];
+}
+
+/// With [selected] chosen in the item panel, the player tapped [target]
+/// in the panel: use one on the other (ADR 0024).
+final class ItemsCombined extends SceneEvent {
+  const ItemsCombined({required this.selected, required this.target});
+
+  final String selected;
+  final String target;
+
+  @override
+  List<Object?> get props => [selected, target];
+}
+
+/// "Open" on the examine card of [itemId] (ADR 0024).
+final class ItemOpened extends SceneEvent {
+  const ItemOpened(this.itemId);
+
+  final String itemId;
+
+  @override
+  List<Object?> get props => [itemId];
 }
 
 /// The inspection panel was closed.

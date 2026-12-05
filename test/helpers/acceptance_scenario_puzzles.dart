@@ -25,9 +25,16 @@ Future<void> playPuzzleSteps(
   final keypad = find.byType(KeypadTapLayer);
   Finder key(String label) =>
       find.descendant(of: keypad, matching: find.bySemanticsLabel(label));
-  final photoInPanel = find.descendant(
+  Finder inPanel(String name) => find.descendant(
     of: find.byType(ItemSidebar),
-    matching: find.bySemanticsLabel('Half a photograph'),
+    matching: find.bySemanticsLabel(name),
+  );
+  final photoInPanel = inPanel('Torn photograph, left half');
+  final otherHalfInPanel = inPanel('Torn photograph, right half');
+  final restoredInPanel = inPanel('Photograph, taped together');
+  final marketSign = find.bySemanticsLabel('Signpost to the market');
+  final photoOnTable = find.bySemanticsLabel(
+    'Scrap of paper on the café table',
   );
   final strongboxInScene = find.byWidgetPredicate(
     (widget) =>
@@ -88,4 +95,23 @@ Future<void> playPuzzleSteps(
   await tap(strongbox);
   expect(keypad, findsNothing);
   expect(says('Empty now'), findsOneWidget);
+
+  // 24. The other half lies on the café table in the market. With one
+  //     half selected, a tap on the other joins them: both leave the
+  //     panel, the taped photograph arrives.
+  await tap(back);
+  await tap(back);
+  await tap(marketSign);
+  expect(find.text('42'), findsOneWidget);
+  await tap(photoOnTable);
+  await tester.pumpFor(const Duration(seconds: 1));
+  expect(photoOnTable, findsNothing);
+  expect(otherHalfInPanel, findsOneWidget);
+  await tap(photoInPanel);
+  await tap(otherHalfInPanel);
+  await tester.pumpFor(const Duration(seconds: 1));
+  expect(photoInPanel, findsNothing);
+  expect(otherHalfInPanel, findsNothing);
+  expect(restoredInPanel, findsOneWidget);
+  expect(says('The tear lines up'), findsOneWidget);
 }

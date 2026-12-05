@@ -12,21 +12,24 @@ void main() {
 
   group('the villa door lock', () {
     test('without the key the detective says it is locked', () {
-      final result = resolver.resolve(lockHotspot, newGame);
+      final result = resolver.resolve(lockHotspot.interactions, newGame);
 
       expect(result.effects, const [Say('door_locked')]);
       expect(result.usedItemId, isNull);
     });
 
     test('carrying the key is not enough: it must be selected', () {
-      final result = resolver.resolve(lockHotspot, newGame.withItem(brassKey));
+      final result = resolver.resolve(
+        lockHotspot.interactions,
+        newGame.withItem(brassKey),
+      );
 
       expect(result.effects, const [Say('door_locked')]);
     });
 
     test('with the brass key selected the door unlocks', () {
       final result = resolver.resolve(
-        lockHotspot,
+        lockHotspot.interactions,
         newGame.withItem(brassKey),
         usingItemId: brassKey,
       );
@@ -41,7 +44,7 @@ void main() {
 
     test('a wrong item gives only the generic reaction', () {
       final result = resolver.resolve(
-        lockHotspot,
+        lockHotspot.interactions,
         newGame.withItem(crowbar),
         usingItemId: crowbar,
       );
@@ -52,7 +55,7 @@ void main() {
 
     test('once open, a tap leads to the hall', () {
       final result = resolver.resolve(
-        lockHotspot,
+        lockHotspot.interactions,
         newGame.withFlag(doorOpenFlag),
       );
 
@@ -61,7 +64,7 @@ void main() {
 
     test('a wrong item on the open door does not walk through it', () {
       final result = resolver.resolve(
-        lockHotspot,
+        lockHotspot.interactions,
         newGame.withFlag(doorOpenFlag).withItem(crowbar),
         usingItemId: crowbar,
       );
@@ -71,7 +74,7 @@ void main() {
   });
 
   test('a look-only hotspot resolves to its inspect effect', () {
-    final result = resolver.resolve(plaqueHotspot, newGame);
+    final result = resolver.resolve(plaqueHotspot.interactions, newGame);
 
     expect(result.effects, const [Inspect('statue_plaque')]);
   });
@@ -79,7 +82,7 @@ void main() {
   test('any item on a hotspot without item rules gives the generic '
       'reaction', () {
     final result = resolver.resolve(
-      plaqueHotspot,
+      plaqueHotspot.interactions,
       newGame.withItem(brassKey),
       usingItemId: brassKey,
     );
@@ -97,7 +100,10 @@ void main() {
       ],
     );
 
-    expect(resolver.resolve(hotspot, newGame), ResolvedInteraction.none);
+    expect(
+      resolver.resolve(hotspot.interactions, newGame),
+      ResolvedInteraction.none,
+    );
   });
 
   test('the first matching rule wins, later ones are ignored', () {
@@ -111,7 +117,9 @@ void main() {
       ],
     );
 
-    expect(resolver.resolve(hotspot, newGame).effects, const [Say('first')]);
+    expect(resolver.resolve(hotspot.interactions, newGame).effects, const [
+      Say('first'),
+    ]);
   });
 
   group('item rules inside combined conditions', () {
@@ -130,7 +138,7 @@ void main() {
 
     test('the item rule runs while its other conditions hold', () {
       final result = resolver.resolve(
-        hotspot,
+        hotspot.interactions,
         newGame.withItem(crowbar),
         usingItemId: crowbar,
       );
@@ -141,7 +149,7 @@ void main() {
 
     test('the right item at the wrong time gives the generic reaction', () {
       final result = resolver.resolve(
-        hotspot,
+        hotspot.interactions,
         newGame.withItem(crowbar).withFlag('safe_open'),
         usingItemId: crowbar,
       );
@@ -168,11 +176,13 @@ void main() {
     );
 
     test('they guard ordinary rules', () {
-      expect(resolver.resolve(hotspot, newGame).effects, const [
+      expect(resolver.resolve(hotspot.interactions, newGame).effects, const [
         Say('needs_a_tool'),
       ]);
       expect(
-        resolver.resolve(hotspot, newGame.withItem(crowbar)).effects,
+        resolver
+            .resolve(hotspot.interactions, newGame.withItem(crowbar))
+            .effects,
         const [Say('cabinet_forced')],
       );
     });
@@ -180,7 +190,7 @@ void main() {
     test('they are never item rules: a selected item gets the generic '
         'reaction', () {
       final result = resolver.resolve(
-        hotspot,
+        hotspot.interactions,
         newGame.withItem(brassKey),
         usingItemId: brassKey,
       );
@@ -200,7 +210,7 @@ void main() {
       );
 
       final result = resolver.resolve(
-        odd,
+        odd.interactions,
         newGame.withItem(brassKey),
         usingItemId: brassKey,
       );
@@ -220,7 +230,7 @@ void main() {
     );
 
     test('without an item the conversation simply opens', () {
-      final result = resolver.resolve(figure, newGame);
+      final result = resolver.resolve(figure.interactions, newGame);
 
       expect(result.effects, const [Talk('pharmacist')]);
       expect(result.shownItemId, isNull);
@@ -230,7 +240,7 @@ void main() {
     test('with an item selected the conversation opens and the item is '
         'shown: no generic reaction, the item is not "used"', () {
       final result = resolver.resolve(
-        figure,
+        figure.interactions,
         newGame.withItem(brassKey),
         usingItemId: brassKey,
       );
@@ -243,7 +253,7 @@ void main() {
     test('any item is shown: the hotspot needs no rule per item', () {
       for (final item in [brassKey, crowbar]) {
         final result = resolver.resolve(
-          figure,
+          figure.interactions,
           newGame.withItem(item),
           usingItemId: item,
         );
@@ -267,12 +277,12 @@ void main() {
       );
 
       final withKey = resolver.resolve(
-        bribable,
+        bribable.interactions,
         newGame.withItem(brassKey),
         usingItemId: brassKey,
       );
       final withCrowbar = resolver.resolve(
-        bribable,
+        bribable.interactions,
         newGame.withItem(crowbar),
         usingItemId: crowbar,
       );
@@ -303,12 +313,12 @@ void main() {
       );
 
       final closed = resolver.resolve(
-        gone,
+        gone.interactions,
         newGame.withItem(brassKey).withFlag('shop_closed'),
         usingItemId: brassKey,
       );
       final open = resolver.resolve(
-        gone,
+        gone.interactions,
         newGame.withItem(brassKey),
         usingItemId: brassKey,
       );
@@ -321,7 +331,7 @@ void main() {
 
     test('a hotspot without talk still gives only the generic reaction', () {
       final result = resolver.resolve(
-        plaqueHotspot,
+        plaqueHotspot.interactions,
         newGame.withItem(brassKey),
         usingItemId: brassKey,
       );
@@ -341,7 +351,7 @@ void main() {
       );
 
       final result = resolver.resolve(
-        greeter,
+        greeter.interactions,
         newGame.withItem(brassKey),
         usingItemId: brassKey,
       );

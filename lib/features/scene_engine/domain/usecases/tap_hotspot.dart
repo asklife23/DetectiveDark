@@ -88,7 +88,7 @@ class TapHotspot {
         ? usingItemId
         : null;
     final resolved = _resolver.resolve(
-      hotspot,
+      hotspot.interactions,
       progress,
       usingItemId: selected,
     );

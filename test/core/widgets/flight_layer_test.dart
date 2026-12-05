@@ -117,6 +117,40 @@ void main() {
       expect(anchors.rectOf('slot'), isNull);
     });
 
+    testWidgets('two anchors with one name (a list cross-fading): the '
+        'later wins, and when it goes the earlier one is found again', (
+      tester,
+    ) async {
+      final anchors = FlyAnchors();
+      Widget slots({required bool both}) => FlyAnchorScope(
+        anchors: anchors,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const FlyAnchor(
+                id: 'slot',
+                child: SizedBox(width: 20, height: 10),
+              ),
+              if (both)
+                const FlyAnchor(
+                  id: 'slot',
+                  child: SizedBox(width: 20, height: 30),
+                ),
+            ],
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(slots(both: true));
+      expect(tester.takeException(), isNull);
+      expect(anchors.rectOf('slot'), const Rect.fromLTWH(0, 10, 20, 30));
+
+      await tester.pumpWidget(slots(both: false));
+      expect(anchors.rectOf('slot'), const Rect.fromLTWH(0, 0, 20, 10));
+    });
+
     testWidgets('an anchor without a scope just shows its child', (
       tester,
     ) async {

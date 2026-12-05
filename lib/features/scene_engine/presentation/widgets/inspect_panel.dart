@@ -13,16 +13,22 @@ import 'package:flutter/material.dart';
 /// scene, for details that only need a look.
 ///
 /// The scene stays where it is. A tap outside the panel or on the close
-/// button calls [onClose]; Back is handled by the bloc.
+/// button calls [onClose]; Back is handled by the bloc. With [onOpen] the
+/// panel offers "Open" under the text (the examine card of an item that
+/// holds something, ADR 0024).
 class InspectPanel extends StatelessWidget {
   const InspectPanel({
     required this.inspection,
     required this.onClose,
+    this.onOpen,
     super.key,
   });
 
   final InspectionDefinition inspection;
   final VoidCallback onClose;
+
+  /// Shows the "Open" button while not null.
+  final VoidCallback? onOpen;
 
   /// Size of the panel relative to the scene.
   static const _widthFactor = 0.84;
@@ -107,6 +113,14 @@ class InspectPanel extends StatelessWidget {
                                 texts.text(inspection.textKey),
                                 style: textTheme.bodyMedium,
                               ),
+                              if (onOpen case final open?) ...[
+                                const SizedBox(height: AppSpacing.md),
+                                OutlinedButton.icon(
+                                  onPressed: open,
+                                  icon: const Icon(Icons.open_in_full),
+                                  label: Text(context.l10n.itemOpen),
+                                ),
+                              ],
                             ],
                           ),
                         ),

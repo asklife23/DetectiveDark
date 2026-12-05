@@ -10,8 +10,11 @@ import 'package:detective_dark/features/scene_engine/domain/entities/inspection_
 import 'package:detective_dark/features/scene_engine/domain/entities/scene_definition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/scene_transition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/scene_visual.dart';
+import 'package:detective_dark/features/scene_engine/domain/services/effect_applier.dart';
 import 'package:detective_dark/features/scene_engine/domain/services/scene_view_resolver.dart';
+import 'package:detective_dark/features/scene_engine/domain/usecases/combine_items.dart';
 import 'package:detective_dark/features/scene_engine/domain/usecases/enter_scene.dart';
+import 'package:detective_dark/features/scene_engine/domain/usecases/open_item.dart';
 import 'package:detective_dark/features/scene_engine/domain/usecases/start_game.dart';
 import 'package:detective_dark/features/scene_engine/domain/usecases/tap_hotspot.dart';
 import 'package:equatable/equatable.dart';
@@ -21,8 +24,9 @@ part 'scene_event.dart';
 part 'scene_state.dart';
 
 /// Runs the scene view: which scene is on screen, what it looks like, what
-/// a tap does, the navigation stack, transitions, the inspection panel and
-/// which conversation or puzzle is open.
+/// a tap does, the navigation stack, transitions, the inspection panel,
+/// which conversation or puzzle is open, and what the rules written in
+/// items do (combining, opening; ADR 0024).
 ///
 /// Events are handled strictly one after another. A save is asynchronous,
 /// so without this two quick taps could run the same rule twice.
@@ -32,6 +36,8 @@ class SceneBloc extends Bloc<SceneEvent, SceneState> {
     required this._startGame,
     required this._enterScene,
     required this._tapHotspot,
+    required this._combineItems,
+    required this._openItem,
     required this._progressRepository,
     this._viewResolver = const SceneViewResolver(),
   }) : super(const SceneState()) {
@@ -47,6 +53,8 @@ class SceneBloc extends Bloc<SceneEvent, SceneState> {
   final StartGame _startGame;
   final EnterScene _enterScene;
   final TapHotspot _tapHotspot;
+  final CombineItems _combineItems;
+  final OpenItem _openItem;
   final ProgressRepository _progressRepository;
   final SceneViewResolver _viewResolver;
 
@@ -67,6 +75,8 @@ class SceneBloc extends Bloc<SceneEvent, SceneState> {
       InspectionClosed() => _onInspectionClosed(emit),
       DialogueClosed() => _onDialogueClosed(emit),
       PuzzleClosed() => _onPuzzleClosed(emit),
+      ItemsCombined() => _onItemsCombined(event, emit),
+      ItemOpened() => _onItemOpened(event, emit),
       _ProgressChanged() => _onProgressChanged(event, emit),
     };
   }
@@ -138,7 +148,7 @@ class SceneBloc extends Bloc<SceneEvent, SceneState> {
   Future<void> _onBackPressed(Emitter<SceneState> emit) async {
     if (!state.isReady) return;
     if (state.activeInspection != null) {
-      emit(state._copy(activeInspection: () => null));
+      emit(_withoutInspection());
       return;
     }
     // Back closes the conversation first and leaves the scene alone.
@@ -242,12 +252,84 @@ class SceneBloc extends Bloc<SceneEvent, SceneState> {
   ) async {
     // Panels never stack: no examine card while a conversation is open.
     if (!state.acceptsTaps) return;
-    emit(state._copy(activeInspection: () => event.inspection));
+    final content = state.content;
+    final progress = state.progress;
+    final itemId = event.itemId;
+    final openable =
+        itemId != null &&
+        content != null &&
+        progress != null &&
+        _openItem.canOpen(content, progress, itemId);
+    emit(
+      state._copy(
+        activeInspection: () => event.inspection,
+        openableItemId: () => openable ? itemId : null,
+      ),
+    );
   }
 
   Future<void> _onInspectionClosed(Emitter<SceneState> emit) async {
     if (state.activeInspection == null) return;
-    emit(state._copy(activeInspection: () => null));
+    emit(_withoutInspection());
+  }
+
+  SceneState _withoutInspection() => state._copy(
+    activeInspection: () => null,
+    openableItemId: () => null,
+  );
+
+  /// Two items of the panel used on each other. Like a tap on the scene it
+  /// is ignored while a panel, a puzzle or a transition is on screen.
+  Future<void> _onItemsCombined(
+    ItemsCombined event,
+    Emitter<SceneState> emit,
+  ) async {
+    final content = state.content;
+    final progress = state.progress;
+    if (!state.acceptsTaps || content == null || progress == null) return;
+
+    _emitOutcome(
+      await _combineItems(
+        content: content,
+        progress: progress,
+        selected: event.selected,
+        target: event.target,
+      ),
+      emit,
+    );
+  }
+
+  /// "Open" on an examine card: the card closes, then the item's rule
+  /// runs.
+  Future<void> _onItemOpened(
+    ItemOpened event,
+    Emitter<SceneState> emit,
+  ) async {
+    final content = state.content;
+    final progress = state.progress;
+    if (state.openableItemId != event.itemId ||
+        content == null ||
+        progress == null) {
+      return;
+    }
+    emit(_withoutInspection());
+    _emitOutcome(
+      await _openItem(
+        content: content,
+        progress: progress,
+        itemId: event.itemId,
+      ),
+      emit,
+    );
+  }
+
+  void _emitOutcome(Result<EffectOutcome> result, Emitter<SceneState> emit) {
+    switch (result) {
+      case Failed(:final failure):
+        addError(failure);
+      case Success(value: final outcome):
+        emit(_withProgress(outcome.progress));
+    }
   }
 
   Future<void> _onDialogueClosed(Emitter<SceneState> emit) async {

@@ -320,7 +320,7 @@ Ayrıntılı tasarım `docs/game_design.md`'dedir; burası koda dökülmüş kur
     hotspot'u `puzzleSolved` koşuluyla değiştirir.
   - **Yanlış denemenin cezası yoktur;** opsiyonel `wrongSay` ile dedektif kısa bir yorum yapar.
   - Yeni bulmaca türü mimari bir karardır: önce sor, sonra ADR.
-- **Eşya birleştirme ve açma (Aşama 5.7; ADR'si o adımda):** `items.json`'da eşyaya opsiyonel `interactions`.
+- **Eşya birleştirme ve açma (Aşama 5.7, ADR 0024):** `items.json`'da eşyaya opsiyonel `interactions`.
   Kural eşyanın içinde yazılır ama onu `scene_engine` okur (`CaseContent.itemRules`; use case'ler
   `scene_engine/domain`'de): `inventory` kural sınıflarını import ederse feature döngüsü oluşurdu.
   **Birleştir:** A seçiliyken paneldeki B'ye dokunma; iki yön denenir (B'nin `usingItem: A` kuralı, yoksa A'nın

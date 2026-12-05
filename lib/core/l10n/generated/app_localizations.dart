@@ -381,6 +381,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Display: {code}'**
   String keypadDisplay(String code);
+
+  /// Examine card of an inventory item: button that opens the item (an envelope, a box) to see what is inside.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get itemOpen;
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,7 @@ class ItemDto {
     required this.descriptionKey,
     required this.iconStyle,
     this.iconAsset,
+    this.interactions,
   });
 
   factory ItemDto.fromJson(Map<String, dynamic> json) =>
@@ -22,6 +23,11 @@ class ItemDto {
   final String descriptionKey;
   final String iconStyle;
   final String? iconAsset;
+
+  /// The rules of the item (combining, opening; ADR 0024). Known here so
+  /// the strict reader accepts the key, but not read: they belong to the
+  /// rule language and the scene engine reads them from the same file.
+  final List<Object?>? interactions;
 
   ItemDefinition toEntity() => ItemDefinition(
     id: id,

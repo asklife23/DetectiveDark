@@ -4,16 +4,18 @@ import 'package:detective_dark/core/content/content_loading.dart';
 import 'package:detective_dark/core/content/content_paths.dart';
 import 'package:detective_dark/core/error/result.dart';
 import 'package:detective_dark/features/scene_engine/data/models/inspection_dto.dart';
+import 'package:detective_dark/features/scene_engine/data/models/item_rules_parsing.dart';
 import 'package:detective_dark/features/scene_engine/data/models/scene_dto.dart';
 import 'package:detective_dark/features/scene_engine/data/models/trigger_dto.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/case_content.dart';
+import 'package:detective_dark/features/scene_engine/domain/entities/hotspot_definition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/inspection_definition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/scene_definition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/trigger_definition.dart';
 import 'package:detective_dark/features/scene_engine/domain/repositories/scene_content_repository.dart';
 
-/// Loads scenes, inspections and triggers from the JSON files in the asset
-/// bundle.
+/// Loads scenes, inspections, triggers and the rules written in items
+/// (ADR 0024) from the JSON files in the asset bundle.
 ///
 /// Each kind of content is one file or one folder per chapter, and a later
 /// chapter may extend the scenes of an earlier one (`sceneExtensions`, ADR
@@ -54,6 +56,7 @@ class AssetSceneContentRepository implements SceneContentRepository {
       final inspections = <String, InspectionDefinition>{};
       final sceneChapters = <String, String>{};
       final triggers = <String, TriggerDefinition>{};
+      final itemRules = <String, List<InteractionRule>>{};
 
       for (final chapter in manifest.chapters) {
         final sceneFiles = await readChapterFiles(
@@ -103,6 +106,16 @@ class AssetSceneContentRepository implements SceneContentRepository {
             kind: 'trigger',
           );
         }
+
+        final itemFiles = await readChapterFiles(
+          _source,
+          chapter,
+          ContentType.items,
+          ItemRulesParsing.parseFile,
+        );
+        for (final (file, rules) in itemFiles) {
+          mergeUnique(itemRules, rules.entries, file: file, kind: 'item');
+        }
       }
 
       return CaseContent(
@@ -121,6 +134,7 @@ class AssetSceneContentRepository implements SceneContentRepository {
         inspections: Map.unmodifiable(inspections),
         sceneChapters: Map.unmodifiable(sceneChapters),
         triggers: List.unmodifiable(triggers.values),
+        itemRules: Map.unmodifiable(itemRules),
       );
     });
   }

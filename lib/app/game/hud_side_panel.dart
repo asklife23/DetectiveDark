@@ -3,6 +3,7 @@ import 'package:detective_dark/core/theme/app_colors.dart';
 import 'package:detective_dark/core/theme/app_spacing.dart';
 import 'package:detective_dark/features/dialogue/domain/entities/dialogue_definition.dart';
 import 'package:detective_dark/features/dialogue/presentation/cubit/dialogue_cubit.dart';
+import 'package:detective_dark/features/inventory/presentation/cubit/inventory_cubit.dart';
 import 'package:detective_dark/features/inventory/presentation/widgets/item_sidebar.dart';
 import 'package:detective_dark/features/notebook/presentation/cubit/notebook_cubit.dart';
 import 'package:detective_dark/features/notebook/presentation/widgets/notebook_button.dart';
@@ -16,6 +17,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// A long press on an item opens the examine card. The card is the
 /// inspection panel of the scene engine, so the request goes to the scene
 /// bloc; `inventory` itself never sees the scene engine's widgets.
+///
+/// A tap selects an item, or puts the selected one back. **With an item
+/// selected, a tap on another item uses one on the other** (ADR 0024):
+/// the rules live in the scene engine, so the request goes to the scene
+/// bloc as well, and the selection is cleared either way.
 ///
 /// **While a conversation is open the panel means something else** (ADR
 /// 0016): a tap on an item shows it to the character instead of selecting
@@ -66,9 +72,12 @@ class HudSidePanel extends StatelessWidget {
                           ? (item) => context.read<DialogueCubit>().show(
                               ShowItem(item.id),
                             )
-                          : null,
+                          : (item) => _tapItem(context, item.id),
                       onExamine: (item) => context.read<SceneBloc>().add(
-                        InspectionRequested(inspectionForItem(item)),
+                        InspectionRequested(
+                          inspectionForItem(item),
+                          itemId: item.id,
+                        ),
                       ),
                     ),
                   ),
@@ -79,5 +88,18 @@ class HudSidePanel extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void _tapItem(BuildContext context, String itemId) {
+    final inventory = context.read<InventoryCubit>();
+    final selected = inventory.state.selectedItemId;
+    if (selected == null || selected == itemId) {
+      inventory.toggle(itemId);
+      return;
+    }
+    context.read<SceneBloc>().add(
+      ItemsCombined(selected: selected, target: itemId),
+    );
+    inventory.clearSelection();
   }
 }

@@ -29,6 +29,7 @@ costs. A new decision gets a new file; an outdated one is not deleted — its st
 | [0021](0021-chapter-flow-chapter-reached-and-entitlement.md) | Chapter flow, the `chapterReached` condition and entitlement | Accepted |
 | [0022](0022-hint-system.md) | Hint system: asked for, tiered, objective-based | Accepted |
 | [0023](0023-accusation.md) | The accusation | Accepted |
+| [0024](0024-item-interactions.md) | Item interactions: combining two items and opening one | Accepted |
 
 ## Template
 

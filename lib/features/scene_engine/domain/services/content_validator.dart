@@ -26,6 +26,10 @@ class ContentValidator {
   static const _firstEnterEffects = 'say, setFlag, addNote, giveItem';
 
   /// Effects allowed in a trigger.
+  /// Effects allowed in the rules of an item (ADR 0024).
+  static const _itemRuleEffects =
+      'say, setFlag, addNote, addNoteEntry, giveItem, consumeItem';
+
   static const _triggerEffects =
       'say, setFlag, addNote, addNoteEntry, giveItem';
 
@@ -119,6 +123,7 @@ class ContentValidator {
     }
     run
       ..triggers()
+      ..itemRules()
       ..reachability()
       ..trapLocations();
 
@@ -303,6 +308,50 @@ class _Run {
       );
     }
   }
+
+  /// The rules written in items (ADR 0024): combining with another item
+  /// (`usingItem`) and opening (a rule without one). Neither leaves the
+  /// panel, so effects that move, open a panel or hide a hotspot are not
+  /// allowed.
+  void itemRules() {
+    content.itemRules.forEach((itemId, rules) {
+      final where = 'item $itemId';
+      if (!checks.items.containsKey(itemId)) {
+        add(where, 'has interactions but is not an item');
+      }
+      for (final (index, rule) in rules.indexed) {
+        final ruleAt = '$where / rule ${index + 1}';
+        if (rule.when case final ruleCondition?) {
+          condition(ruleAt, ruleCondition);
+          if (_usesItem(ruleCondition, itemId)) {
+            add(ruleAt, 'an item cannot be used on itself');
+          }
+        }
+        if (rule.effects.isEmpty) add(ruleAt, 'has no effects');
+        checks.restrictedEffects(
+          ruleAt,
+          rule.effects,
+          allowed: (effect) =>
+              effect is Say ||
+              effect is SetFlag ||
+              effect is AddNote ||
+              effect is AddNoteEntry ||
+              effect is GiveItem ||
+              effect is ConsumeItem,
+          allowedNames: ContentValidator._itemRuleEffects,
+        );
+      }
+    });
+  }
+
+  static bool _usesItem(Condition condition, String itemId) =>
+      switch (condition) {
+        UsingItem(itemId: final used) => used == itemId,
+        AllOf(:final conditions) || AnyOf(:final conditions) => conditions.any(
+          (inner) => _usesItem(inner, itemId),
+        ),
+        _ => false,
+      };
 
   /// Travel without a map (ADR 0017) keeps the game readable when every
   /// `goToScene` leads to a close-up of the scene, back to its parent or to

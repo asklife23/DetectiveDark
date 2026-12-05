@@ -21,6 +21,7 @@
     "hotspot_pharmacist": "Figure at the pharmacy window",
     "hotspot_cafe_owner": "Figure outside the café",
     "hotspot_strongbox": "Strongbox",
+    "hotspot_photo_half_b": "Scrap of paper on the café table",
 
     "villa_house_number": "17",
     "statue_plaque_inscription": "FIDES ET SILENTIUM",
@@ -45,6 +46,8 @@
     "say_strongbox_wrong_again": "Not that one.",
     "say_strongbox_open": "The bolts slide back. A ledger, and half of a photograph. Somebody kept the other half.",
     "say_strongbox_empty": "Empty now. Whatever it guarded, I have it.",
+    "say_photo_half_b_taken": "Half a photograph, left on the table like a tip. A man in a dark coat. Whoever stood beside him was torn away.",
+    "say_photo_restored": "The tear lines up. The woman from the strongbox, and beside her the man from the café table. Outside this very café.",
     "say_stories_do_not_match": "Empty since spring, says one. Coffee every Friday, says the other. One of them is lying to me.",
 
     "item_brass_key_name": "Brass key",
@@ -53,8 +56,14 @@
     "item_pill_bottle_name": "Pill bottle",
     "item_pill_bottle_description": "Brown glass, a torn label, a dozen white pills. It stood on the desk in the villa hall.",
 
-    "item_photo_half_a_name": "Half a photograph",
+    "item_photo_half_a_name": "Torn photograph, left half",
     "item_photo_half_a_description": "The left half of a torn photograph: a woman in a light coat. Whoever stood beside her was torn away. It was in the strongbox.",
+
+    "item_photo_half_b_name": "Torn photograph, right half",
+    "item_photo_half_b_description": "The right half of a torn photograph: a man in a dark coat and hat. It lay on a table outside the café.",
+
+    "item_restored_photo_name": "Photograph, taped together",
+    "item_restored_photo_description": "Both halves together again: a woman in a light coat and a man in a dark one, under the awning of the café on the market square.",
 
     "note_hall_letter_title": "Unsigned letter",
     "note_hall_letter_body": "You were told what would happen if you kept the ledger.\n\nMidnight. Come alone, and leave the door on the latch.\n\nThere is no signature. The ink is still sharp.",

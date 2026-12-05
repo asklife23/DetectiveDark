@@ -63,16 +63,20 @@ class SceneView extends StatelessWidget {
               ),
             ),
           ),
-          BlocSelector<SceneBloc, SceneState, InspectionDefinition?>(
-            selector: (state) => state.activeInspection,
-            builder: (context, inspection) => inspection == null
-                ? const SizedBox.shrink()
-                : InspectPanel(
-                    // A new inspection fades in again.
-                    key: ValueKey(inspection.id),
-                    inspection: inspection,
-                    onClose: () => bloc.add(const InspectionClosed()),
-                  ),
+          BlocSelector<SceneBloc, SceneState, (InspectionDefinition?, String?)>(
+            selector: (state) => (state.activeInspection, state.openableItemId),
+            builder: (context, open) => switch (open) {
+              (null, _) => const SizedBox.shrink(),
+              (final inspection?, final openableItemId) => InspectPanel(
+                // A new inspection fades in again.
+                key: ValueKey(inspection.id),
+                inspection: inspection,
+                onClose: () => bloc.add(const InspectionClosed()),
+                onOpen: openableItemId == null
+                    ? null
+                    : () => bloc.add(ItemOpened(openableItemId)),
+              ),
+            },
           ),
           BlocBuilder<SceneBloc, SceneState>(
             buildWhen: (previous, current) =>

@@ -1,3 +1,4 @@
+import 'package:detective_dark/features/scene_engine/domain/entities/hotspot_definition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/inspection_definition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/scene_definition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/trigger_definition.dart';
@@ -26,7 +27,8 @@ class CaseDefinition extends Equatable {
   List<Object?> get props => [id, chapters];
 }
 
-/// Every scene, inspection and trigger of a case, loaded as a whole.
+/// Every scene, inspection, trigger and item rule of a case, loaded as a
+/// whole.
 ///
 /// The case is loaded at once because items, notes and messages travel
 /// between chapters; IDs are unique inside the case.
@@ -37,6 +39,7 @@ class CaseContent extends Equatable {
     required this.inspections,
     this.sceneChapters = const {},
     this.triggers = const [],
+    this.itemRules = const {},
   });
 
   final CaseDefinition definition;
@@ -54,6 +57,16 @@ class CaseContent extends Equatable {
   /// the order they are evaluated in.
   final List<TriggerDefinition> triggers;
 
+  /// The rules written in items (`items.json` → `interactions`, ADR 0024):
+  /// item ID → rules, for combining two items and opening one. They are
+  /// written in the item but belong to the rule language, so the scene
+  /// engine reads them; `inventory` only knows the item itself.
+  final Map<String, List<InteractionRule>> itemRules;
+
+  /// The rules of [itemId]; none for an item without `interactions`.
+  List<InteractionRule> rulesOfItem(String itemId) =>
+      itemRules[itemId] ?? const [];
+
   /// The same content with other [triggers].
   CaseContent copyWithTriggers(List<TriggerDefinition> triggers) => CaseContent(
     definition: definition,
@@ -61,6 +74,7 @@ class CaseContent extends Equatable {
     inspections: inspections,
     sceneChapters: sceneChapters,
     triggers: triggers,
+    itemRules: itemRules,
   );
 
   @override
@@ -70,5 +84,6 @@ class CaseContent extends Equatable {
     inspections,
     sceneChapters,
     triggers,
+    itemRules,
   ];
 }

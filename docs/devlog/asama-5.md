@@ -58,3 +58,29 @@
   yazmak hem gereksiz disk yazımı hem de "yarım yazılmış şifreyle uygulama kapandı" gibi tuhaf durumlar doğururdu.
   Bir de **sealed sınıf** dersi: `press` metodu `KeypadTyped` / `KeypadAttempt` / `KeypadUnchanged` döndürür; Dart
   `switch` bunların hepsini ele almamızı derleme anında zorunlu kılar, böylece "deneme"yi unutmak mümkün olmaz.
+
+### Adım 5.7 — Eşya birleştirme ve eşyanın içini açma (2026-12-05)
+- **Ne yaptık:** Eşyalar artık birbirleriyle ve kendi başlarına da kullanılabiliyor. `items.json`'da bir eşyaya
+  sahnedeki hotspot'larla aynı dilde `interactions` yazılıyor. Panelde A seçiliyken B'ye dokununca iki yön denenir
+  (B'nin "A ile" kuralı, yoksa A'nın "B ile" kuralı), hiçbiri yoksa dedektif genel tepkiyi verir. Eşyanın inceleme
+  kartında, eşyasız bir kuralı varsa "Open" düğmesi çıkar (zarfın içinden mektup çıkması gibi). Demo: çarşıdaki
+  kafe masasında fotoğrafın sağ yarısı; iki yarım birleşince bantlanmış fotoğraf gelir. ADR 0024 yazıldı.
+- **Neden:** "İki şeyi birleştirmek" macera oyunlarının temel bulmacalarındandır ve yeni bir arayüz öğretmez (aynı
+  panel, aynı seçim). Kuralı eşyanın içine yazmak içerik yazarı için doğal; ama kodda o kuralları `inventory` değil
+  `scene_engine` okur, çünkü `inventory` kural sınıflarını import etseydi iki feature birbirini import ederdi
+  (döngü). Çözümleyiciyi "hotspot" yerine "kural listesi" alacak şekilde genelleştirdik; hotspot'lar ve eşyalar aynı
+  kodu kullanıyor.
+- **Önemli dosyalar:** `lib/features/scene_engine/domain/usecases/combine_items.dart` ve `open_item.dart`,
+  `lib/features/scene_engine/data/models/item_rules_parsing.dart`, `interaction_resolver.dart`, `scene_bloc.dart`
+  (`ItemsCombined`, `ItemOpened`), `lib/app/game/hud_side_panel.dart`, `lib/core/widgets/fly_anchors.dart`,
+  `lib/core/placeholders/photo_painters.dart`, `docs/adr/0024-item-interactions.md`,
+  `test/features/scene_engine/item_rules_test.dart`.
+- **Telefonda nasıl test edilir:** dev ile çalıştır → kasayı aç (`1742`) → çarşıya git, kafe masasındaki kağıda
+  dokun (sağ yarım panele gelir) → paneldeki sol yarıma dokun (seçilir) → sağ yarıma dokun → ikisi düşer, bantlanmış
+  fotoğraf gelir. Ters sırayla da dene (önce sağ, sonra sol). Seçiliyken aynı eşyaya tekrar dokunmak seçimi bırakır.
+  İlgisiz iki eşya: yalnızca "That won't do anything here".
+- **Öğrenme notu:** **Bağımlılık yönü bir tasarım kısıtıdır, engel değil.** Kuralın "doğal yeri" eşya olsa da onu
+  okuyan kodu, kuralların dilini zaten bilen feature'a (`scene_engine`) koyduk; veri aynı dosyada durur, iki feature
+  aynı dosyanın farklı kısımlarını okur. Bir de **GlobalKey** dersi: bir `GlobalKey` ağaçta aynı anda yalnızca bir
+  yerde olabilir. Geçiş animasyonu (`AnimatedSwitcher`) eski ve yeni listeyi bir an birlikte çizdiğinde aynı anahtar
+  iki yerde oluyordu; çözüm anahtarı "isme" değil "örneğe" bağlamak oldu.

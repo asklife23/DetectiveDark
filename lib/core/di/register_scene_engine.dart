@@ -10,7 +10,9 @@ import 'package:detective_dark/features/scene_engine/data/repositories/asset_sce
 import 'package:detective_dark/features/scene_engine/domain/repositories/scene_content_repository.dart';
 import 'package:detective_dark/features/scene_engine/domain/services/effect_pipeline.dart';
 import 'package:detective_dark/features/scene_engine/domain/services/rule_parser.dart';
+import 'package:detective_dark/features/scene_engine/domain/usecases/combine_items.dart';
 import 'package:detective_dark/features/scene_engine/domain/usecases/enter_scene.dart';
+import 'package:detective_dark/features/scene_engine/domain/usecases/open_item.dart';
 import 'package:detective_dark/features/scene_engine/domain/usecases/start_game.dart';
 import 'package:detective_dark/features/scene_engine/domain/usecases/tap_hotspot.dart';
 import 'package:detective_dark/features/scene_engine/presentation/bloc/scene_bloc.dart';
@@ -55,12 +57,27 @@ void registerSceneEngine(GetIt getIt) {
         clock: getIt<Clock>(),
       ),
     )
+    // The rules written in items (ADR 0024).
+    ..registerLazySingleton<CombineItems>(
+      () => CombineItems(
+        pipeline: getIt<EffectPipeline>(),
+        clock: getIt<Clock>(),
+      ),
+    )
+    ..registerLazySingleton<OpenItem>(
+      () => OpenItem(
+        pipeline: getIt<EffectPipeline>(),
+        clock: getIt<Clock>(),
+      ),
+    )
     ..registerFactory<SceneBloc>(
       () => SceneBloc(
         caseId: ContentPaths.defaultCaseId,
         startGame: getIt<StartGame>(),
         enterScene: getIt<EnterScene>(),
         tapHotspot: getIt<TapHotspot>(),
+        combineItems: getIt<CombineItems>(),
+        openItem: getIt<OpenItem>(),
         progressRepository: getIt<ProgressRepository>(),
       ),
     )

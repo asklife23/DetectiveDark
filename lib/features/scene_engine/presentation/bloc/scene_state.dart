@@ -32,6 +32,7 @@ class SceneState extends Equatable {
     this.activeDialogueId,
     this.shownItemId,
     this.activePuzzleId,
+    this.openableItemId,
   });
 
   final SceneStatus status;
@@ -77,6 +78,10 @@ class SceneState extends Equatable {
   /// state like the two panels; only one of the three is open at a time.
   final String? activePuzzleId;
 
+  /// The item whose examine card is open, while opening it would do
+  /// something (ADR 0024): the panel shows "Open". Null otherwise.
+  final String? openableItemId;
+
   /// Navigation stack, root first.
   List<String> get stack => progress?.sceneStack ?? const [];
 
@@ -108,6 +113,7 @@ class SceneState extends Equatable {
     String? Function()? activeDialogueId,
     String? Function()? shownItemId,
     String? Function()? activePuzzleId,
+    String? Function()? openableItemId,
   }) {
     return SceneState(
       status: status,
@@ -134,6 +140,9 @@ class SceneState extends Equatable {
       activePuzzleId: activePuzzleId == null
           ? this.activePuzzleId
           : activePuzzleId(),
+      openableItemId: openableItemId == null
+          ? this.openableItemId
+          : openableItemId(),
     );
   }
 
@@ -153,5 +162,6 @@ class SceneState extends Equatable {
     activeDialogueId,
     shownItemId,
     activePuzzleId,
+    openableItemId,
   ];
 }

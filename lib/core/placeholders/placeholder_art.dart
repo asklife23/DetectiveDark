@@ -1,4 +1,5 @@
 import 'package:detective_dark/core/placeholders/market_painters.dart';
+import 'package:detective_dark/core/placeholders/photo_painters.dart';
 import 'package:detective_dark/core/placeholders/placeholder_brush.dart';
 import 'package:detective_dark/core/placeholders/placeholder_styles.dart';
 import 'package:detective_dark/core/placeholders/portrait_painters.dart';
@@ -31,12 +32,17 @@ class PlaceholderArt extends StatelessWidget {
     PlaceholderStyles.itemBrassKey => const BrassKeyPainter(),
     PlaceholderStyles.itemPillBottle => const PillBottlePainter(),
     PlaceholderStyles.itemPhotoHalf => const PhotoHalfPainter(),
+    PlaceholderStyles.itemPhotoHalfRight => const PhotoHalfPainter(
+      isRight: true,
+    ),
+    PlaceholderStyles.itemPhotoRestored => const RestoredPhotoPainter(),
     PlaceholderStyles.strongboxCloseup => const StrongboxCloseupPainter(),
     PlaceholderStyles.spriteBrassKey => const BrassKeySpritePainter(),
     PlaceholderStyles.spriteLetter => const LetterSpritePainter(),
     PlaceholderStyles.spritePillBottle => const PillBottleSpritePainter(),
     PlaceholderStyles.spriteMarketSign => const MarketSignSpritePainter(),
     PlaceholderStyles.spriteStrongbox => const StrongboxSpritePainter(),
+    PlaceholderStyles.spritePhotoHalf => const PhotoHalfSpritePainter(),
     PlaceholderStyles.silhouettePharmacist => const SilhouettePainter(
       SilhouetteKind.pharmacist,
     ),

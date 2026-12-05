@@ -262,6 +262,25 @@
           ]
         },
         {
+          "id": "photo_half_b",
+          "rect": {"x": 0.575, "y": 0.70, "width": 0.085, "height": 0.10},
+          "labelKey": "hotspot_photo_half_b",
+          "glint": true,
+          "sprite": {
+            "rect": {"x": 0.606, "y": 0.742, "width": 0.045, "height": 0.03},
+            "placeholderStyle": "sprite_photo_half"
+          },
+          "interactions": [
+            {
+              "do": [
+                {"giveItem": "photo_half_b"},
+                {"hideHotspot": true},
+                {"say": "say_photo_half_b_taken"}
+              ]
+            }
+          ]
+        },
+        {
           "id": "pharmacist",
           "rect": {"x": 0.315, "y": 0.46, "width": 0.095, "height": 0.405},
           "labelKey": "hotspot_pharmacist",

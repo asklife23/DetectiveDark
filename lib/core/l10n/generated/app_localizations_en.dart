@@ -158,4 +158,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String keypadDisplay(String code) {
     return 'Display: $code';
   }
+
+  @override
+  String get itemOpen => 'Open';
 }

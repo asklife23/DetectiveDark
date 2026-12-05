@@ -194,5 +194,9 @@
     "placeholders": {
       "code": {"type": "String", "example": "17"}
     }
+  },
+  "itemOpen": "Open",
+  "@itemOpen": {
+    "description": "Examine card of an inventory item: button that opens the item (an envelope, a box) to see what is inside."
   }
 }

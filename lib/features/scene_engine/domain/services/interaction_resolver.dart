@@ -5,7 +5,7 @@ import 'package:detective_dark/features/scene_engine/domain/entities/hotspot_def
 import 'package:detective_dark/features/scene_engine/domain/services/condition_evaluator.dart';
 import 'package:equatable/equatable.dart';
 
-/// What a tap on a hotspot leads to.
+/// What a tap on a hotspot (or on an item, ADR 0024) leads to.
 class ResolvedInteraction extends Equatable {
   const ResolvedInteraction({
     required this.effects,
@@ -30,7 +30,9 @@ class ResolvedInteraction extends Equatable {
   List<Object?> get props => [effects, usedItemId, shownItemId];
 }
 
-/// Decides which rule of a hotspot runs. Pure Dart, no state.
+/// Decides which of a list of rules runs: the rules of a tapped hotspot,
+/// or the rules written in an item (combining, opening; ADR 0024). Pure
+/// Dart, no state.
 ///
 /// - Rules are read top to bottom; the first rule whose condition holds
 ///   runs.
@@ -53,14 +55,16 @@ class InteractionResolver {
 
   final ConditionEvaluator _evaluator;
 
+  /// [rules] in content order (`hotspot.interactions`,
+  /// `CaseContent.rulesOfItem`).
   ResolvedInteraction resolve(
-    HotspotDefinition hotspot,
+    List<InteractionRule> rules,
     GameProgress progress, {
     String? usingItemId,
   }) {
-    if (usingItemId == null) return _withoutItem(hotspot, progress);
+    if (usingItemId == null) return _withoutItem(rules, progress);
 
-    for (final rule in hotspot.interactions) {
+    for (final rule in rules) {
       final condition = rule.when;
       if (condition == null || !_asksFor(condition, usingItemId)) continue;
       if (_evaluator.evaluate(condition, progress, usingItemId: usingItemId)) {
@@ -72,7 +76,7 @@ class InteractionResolver {
     }
 
     // No item rule took the item. A character takes a look at it.
-    final plain = _withoutItem(hotspot, progress);
+    final plain = _withoutItem(rules, progress);
     if (plain.effects.any((effect) => effect is Talk)) {
       return ResolvedInteraction(
         effects: plain.effects,
@@ -84,10 +88,10 @@ class InteractionResolver {
 
   /// The first rule whose condition holds for a tap without an item.
   ResolvedInteraction _withoutItem(
-    HotspotDefinition hotspot,
+    List<InteractionRule> rules,
     GameProgress progress,
   ) {
-    for (final rule in hotspot.interactions) {
+    for (final rule in rules) {
       if (_evaluator.holds(rule.when, progress)) {
         return ResolvedInteraction(effects: rule.effects);
       }

@@ -14,6 +14,8 @@ abstract final class PlaceholderStyles {
   static const itemBrassKey = 'item_brass_key';
   static const itemPillBottle = 'item_pill_bottle';
   static const itemPhotoHalf = 'item_photo_half';
+  static const itemPhotoHalfRight = 'item_photo_half_right';
+  static const itemPhotoRestored = 'item_photo_restored';
 
   /// Close-ups that puzzles are played on (ADR 0020).
   static const strongboxCloseup = 'strongbox_closeup';
@@ -25,6 +27,7 @@ abstract final class PlaceholderStyles {
   static const spritePillBottle = 'sprite_pill_bottle';
   static const spriteMarketSign = 'sprite_market_sign';
   static const spriteStrongbox = 'sprite_strongbox';
+  static const spritePhotoHalf = 'sprite_photo_half';
 
   /// Characters as figures standing in a scene.
   static const silhouettePharmacist = 'silhouette_pharmacist';
@@ -46,12 +49,15 @@ abstract final class PlaceholderStyles {
     itemBrassKey,
     itemPillBottle,
     itemPhotoHalf,
+    itemPhotoHalfRight,
+    itemPhotoRestored,
     strongboxCloseup,
     spriteBrassKey,
     spriteLetter,
     spritePillBottle,
     spriteMarketSign,
     spriteStrongbox,
+    spritePhotoHalf,
     silhouettePharmacist,
     silhouetteCafeOwner,
     portraitPharmacist,

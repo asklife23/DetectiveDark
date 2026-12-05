@@ -1309,7 +1309,7 @@ etkileşimlerinin ADR'leri kendi adımlarında yazılır). Devlog: `docs/devlog/
   görsele gömülü değil.
   **Commit:** `feat(puzzles): add keypad puzzle and the strongbox demo`
 
-### [ ] 5.7 Eşya birleştirme ve eşyanın içini açma
+### [x] 5.7 Eşya birleştirme ve eşyanın içini açma
 **Amaç:** Eşyalar yalnızca sahnede değil, birbirleriyle ve kendi başlarına da kullanılabilsin.
 **Yapılacaklar:**
 - ADR (bu adımda yazılır): eşya etkileşimleri.
@@ -2344,3 +2344,11 @@ gerçek görseller hazırlanırken (Aşama 7) öne alınabilir; Bölüm 1 hazır
   çizen kod `core/widgets/overlay_text.dart`'a taşındı (sahne overlay'leri ve tuş takımı aynı widget'ı kullanır).
   Demo şifresi `1742`: villa kapı numarası (17) + kafe kapısındaki yeni numara (42); sırayı kasanın üstündeki
   "HOME · CAFÉ" plakası söyler. Yanlış kod göstergede bir an yanıp söner, sonra silinir (yeni hane yanıp sönmeyi keser).
+- 2026-12-05 (5.7): ADR 0024. Birleştirme ve açma `SceneBloc` olayları (`ItemsCombined`, `ItemOpened`) olarak
+  bağlandı (içerik ve ilerleme bloc'ta); "Aç" düğmesinin görünürlüğü bloc durumunda (`openableItemId`). Demoya
+  plan dışı üç yer tutucu çizim eklendi (`item_photo_half_right`, `item_photo_restored`, `sprite_photo_half`); iki
+  yarımın adları ayırt edilsin diye "left / right half" oldu. Gizli bir hata düzeldi: eşya paneli, başka eşya
+  dururken yeni eşya gelince geçiş animasyonunda aynı `FlyAnchor` `GlobalKey`'ini iki kez kullanıyordu (dilimde
+  panele hiç ikinci eşya eklenmediği için görünmemişti); `FlyAnchors` artık aynı adla birden çok kaydı tutar, son
+  kaydolan kazanır. `InventoryCubit` değişmedi (yönlendirme `app/`'te), bu yüzden onun yerine bloc ve use case
+  testleri yazıldı.

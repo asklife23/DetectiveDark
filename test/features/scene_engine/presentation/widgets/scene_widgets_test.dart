@@ -473,5 +473,29 @@ void main() {
       );
       expect(closed, 1);
     });
+
+    testWidgets('"Open" is offered only with onOpen (an item that holds '
+        'something, ADR 0024)', (tester) async {
+      var opened = 0;
+      await tester.pumpWidget(
+        _host(InspectPanel(inspection: inspection, onClose: () {})),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Open'), findsNothing);
+
+      await tester.pumpWidget(
+        _host(
+          InspectPanel(
+            inspection: inspection,
+            onClose: () {},
+            onOpen: () => opened++,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Open'));
+
+      expect(opened, 1);
+    });
   });
 }

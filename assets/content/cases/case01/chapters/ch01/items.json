@@ -17,7 +17,30 @@
       "id": "photo_half_a",
       "nameKey": "item_photo_half_a_name",
       "descriptionKey": "item_photo_half_a_description",
-      "iconStyle": "item_photo_half"
+      "iconStyle": "item_photo_half",
+      "interactions": [
+        {
+          "when": {"usingItem": "photo_half_b"},
+          "do": [
+            {"consumeItem": "photo_half_a"},
+            {"consumeItem": "photo_half_b"},
+            {"giveItem": "restored_photo"},
+            {"say": "say_photo_restored"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "photo_half_b",
+      "nameKey": "item_photo_half_b_name",
+      "descriptionKey": "item_photo_half_b_description",
+      "iconStyle": "item_photo_half_right"
+    },
+    {
+      "id": "restored_photo",
+      "nameKey": "item_restored_photo_name",
+      "descriptionKey": "item_restored_photo_description",
+      "iconStyle": "item_photo_restored"
     }
   ]
 }

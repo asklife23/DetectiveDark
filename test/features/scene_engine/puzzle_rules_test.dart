@@ -127,12 +127,15 @@ void main() {
       );
       const resolver = InteractionResolver();
 
-      expect(resolver.resolve(hotspot, newGame).effects, const [
+      expect(resolver.resolve(hotspot.interactions, newGame).effects, const [
         OpenPuzzle('hall_strongbox'),
       ]);
       expect(
         resolver
-            .resolve(hotspot, newGame.withSolvedPuzzle('hall_strongbox'))
+            .resolve(
+              hotspot.interactions,
+              newGame.withSolvedPuzzle('hall_strongbox'),
+            )
             .effects,
         const [Say('say_empty')],
       );
@@ -140,7 +143,7 @@ void main() {
       expect(
         resolver
             .resolve(
-              hotspot,
+              hotspot.interactions,
               newGame.withItem(brassKey),
               usingItemId: brassKey,
             )
