@@ -7,6 +7,7 @@ import 'package:detective_dark/app/game/pickup_flights.dart';
 import 'package:detective_dark/app/game/scene_buttons.dart';
 import 'package:detective_dark/app/game/scene_chat_strip.dart';
 import 'package:detective_dark/app/game/scene_dialogue_area.dart';
+import 'package:detective_dark/app/game/scene_puzzle_area.dart';
 import 'package:detective_dark/core/events/game_event_bus.dart';
 import 'package:detective_dark/core/l10n/l10n.dart';
 import 'package:detective_dark/core/theme/app_durations.dart';
@@ -36,16 +37,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 ///   collected note into the notebook button ([PickupFlights]);
 /// - the notebook and the message history open above the scene;
 /// - the detective message bar lies on the bottom strip of the scene;
+/// - an open puzzle covers the scene with its own close-up picture;
 /// - the dialogue panel opens above the scene, leaving that strip and the
 ///   item panel free; while it is open, a tap on an item shows it to the
 ///   character and the notebook opens to pick a note as evidence.
 ///
 /// It also owns Back from outside the scene: the Android system back
 /// button and the Esc key first close what is open (the developer menu,
-/// notebook or message history, then the dialogue or inspection panel),
-/// then leave the
-/// close-up. In a main scene a second press of the system button exits the
-/// app; Esc does nothing there.
+/// notebook or message history, then the dialogue panel, the inspection
+/// panel or the puzzle), then leave the close-up. In a main scene a second
+/// press of the system button exits the app; Esc does nothing there.
 class GameHud extends StatefulWidget {
   const GameHud({this.showDebugTools = false, this.devMenu, super.key});
 
@@ -125,6 +126,7 @@ class _GameHudState extends State<GameHud> {
         state.canGoBack ||
         state.activeInspection != null ||
         state.activeDialogueId != null ||
+        state.activePuzzleId != null ||
         state.transitionPhase != TransitionPhase.idle;
     if (hasSomethingToClose) bloc.add(const BackPressed());
     return hasSomethingToClose;
@@ -181,6 +183,9 @@ class _GameHudState extends State<GameHud> {
                           showHotspotDebug: _showHotspots,
                           onHotspotTap: _onHotspotTap,
                         ),
+                        // Under the message bar and the Back button: a
+                        // puzzle covers the scene, not the interface.
+                        const ScenePuzzleArea(),
                         const SceneChatStrip(),
                         SceneButtons(
                           showDebugTools: widget.showDebugTools,

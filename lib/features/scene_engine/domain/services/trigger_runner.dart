@@ -93,6 +93,7 @@ class TriggerRunner {
         navigation: applied.navigation,
         inspectionId: applied.inspectionId,
         dialogueId: applied.dialogueId,
+        puzzleId: applied.puzzleId,
       ),
       firedTriggerIds: List.unmodifiable(fired),
       hitPassLimit: firedInPass,

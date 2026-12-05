@@ -19,6 +19,7 @@ class SceneVisualView extends StatelessWidget {
   const SceneVisualView({
     required this.visual,
     this.sprites = const [],
+    this.underFilter,
     super.key,
   });
 
@@ -26,6 +27,12 @@ class SceneVisualView extends StatelessWidget {
 
   /// The objects of the visible hotspots (ADR 0012).
   final List<HotspotSprite> sprites;
+
+  /// Something else to draw on the picture **under** the noir filter, so
+  /// it blends in like overlay text does: the digits a keypad puzzle shows,
+  /// the pieces of a puzzle (ADR 0020). The owner of this view supplies it;
+  /// the scene engine does not know what it is.
+  final Widget? underFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +50,7 @@ class SceneVisualView extends StatelessWidget {
               for (final sprite in sprites) ...sprite.overlays,
             ],
           ),
+          ?underFilter,
           NoirFilter(preset: NoirFilterPresets.resolve(visual.filterPreset)),
         ],
       ),

@@ -36,8 +36,8 @@ class SceneButtons extends StatelessWidget {
             Align(
               alignment: Alignment.topLeft,
               child: BlocSelector<SceneBloc, SceneState, bool>(
-                selector: (state) => state.canGoBack,
-                builder: (context, canGoBack) => canGoBack
+                selector: (state) => state.showsBack,
+                builder: (context, showsBack) => showsBack
                     ? HudIconButton(
                         icon: Icons.arrow_back,
                         tooltip: l10n.backTooltip,

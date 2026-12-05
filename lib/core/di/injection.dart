@@ -6,6 +6,7 @@ import 'package:detective_dark/core/di/register_dialogue.dart';
 import 'package:detective_dark/core/di/register_inventory.dart';
 import 'package:detective_dark/core/di/register_notebook.dart';
 import 'package:detective_dark/core/di/register_progress.dart';
+import 'package:detective_dark/core/di/register_puzzles.dart';
 import 'package:detective_dark/core/di/register_scene_engine.dart';
 import 'package:detective_dark/core/error/result.dart';
 import 'package:detective_dark/core/logging/app_logger.dart';
@@ -39,6 +40,7 @@ Future<void> configureDependencies(
   registerProgress(getIt, repository: progressRepository);
   registerSceneEngine(getIt);
   registerDialogue(getIt);
+  registerPuzzles(getIt);
   registerInventory(getIt);
   registerNotebook(getIt);
   registerDetectiveChat(getIt);

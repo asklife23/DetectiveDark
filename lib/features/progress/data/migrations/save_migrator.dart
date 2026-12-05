@@ -1,4 +1,5 @@
 import 'package:detective_dark/features/progress/data/migrations/save_exception.dart';
+import 'package:detective_dark/features/progress/data/migrations/save_migrations.dart';
 
 /// Rewrites a save payload from one version to the next.
 ///
@@ -16,7 +17,7 @@ typedef SaveMigration =
 /// add it at the END of this list, update `GameProgressDto` to the new
 /// shape and add a test with a real version-1 payload. Never edit or
 /// remove an entry: saves of every released version must stay readable.
-const List<SaveMigration> saveMigrations = [];
+const List<SaveMigration> saveMigrations = [v1ToV2];
 
 /// Brings a save payload of any older version up to the current one by
 /// running the missing migrations in order (`v1 → v2 → v3 ...`).

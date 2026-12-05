@@ -15,6 +15,8 @@ import 'package:detective_dark/features/inventory/domain/repositories/item_catal
 import 'package:detective_dark/features/notebook/domain/repositories/note_catalog_repository.dart';
 import 'package:detective_dark/features/progress/domain/repositories/progress_repository.dart';
 import 'package:detective_dark/features/progress/domain/services/save_codec.dart';
+import 'package:detective_dark/features/puzzles/domain/repositories/puzzle_catalog_repository.dart';
+import 'package:detective_dark/features/puzzles/domain/usecases/solve_puzzle.dart';
 import 'package:detective_dark/features/scene_engine/domain/repositories/scene_content_repository.dart';
 import 'package:detective_dark/features/scene_engine/domain/services/effect_pipeline.dart';
 import 'package:detective_dark/features/scene_engine/domain/usecases/enter_scene.dart';
@@ -47,6 +49,8 @@ DevMenuCubit createDevMenuCubit(GetIt getIt) {
     itemCatalog: getIt<ItemCatalogRepository>(),
     noteCatalog: getIt<NoteCatalogRepository>(),
     dialogueCatalog: getIt<DialogueCatalogRepository>(),
+    puzzleCatalog: getIt<PuzzleCatalogRepository>(),
+    solvePuzzle: getIt<SolvePuzzle>(),
     presetSource: DevPresetSource(getIt<AssetBundle>()),
     progressRepository: progressRepository,
     saveCodec: getIt<SaveCodec>(),
@@ -59,7 +63,8 @@ DevMenuCubit createDevMenuCubit(GetIt getIt) {
   );
 }
 
-/// The developer menu: jump to a scene, add items, notes and flags, reset
+/// The developer menu: jump to a scene, add items, notes and flags, solve
+/// a puzzle, reset
 /// the progress, load a named state, or copy the save out of the game and
 /// paste one in. It covers the whole game screen.
 class DevMenu extends StatelessWidget {
@@ -102,6 +107,7 @@ class DevMenu extends StatelessWidget {
       l10n.devMenuTabItems,
       l10n.devMenuTabNotes,
       l10n.devMenuTabFlags,
+      l10n.devMenuTabPuzzles,
       l10n.devMenuTabPresets,
     ];
 
@@ -137,6 +143,7 @@ class DevMenu extends StatelessWidget {
                         onGiveItem: cubit.giveItem,
                         onAddNote: cubit.addNote,
                         onSetFlag: cubit.setFlag,
+                        onSolvePuzzle: cubit.solvePuzzle,
                         onLoadPreset: (preset) =>
                             _move(context, cubit.loadPreset(preset)),
                       ),

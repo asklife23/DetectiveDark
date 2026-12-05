@@ -18,6 +18,7 @@ class TapOutcome extends Equatable {
     this.inspectionId,
     this.dialogueId,
     this.shownItemId,
+    this.puzzleId,
   });
 
   /// The progress after the tap (unchanged when nothing happened).
@@ -36,6 +37,9 @@ class TapOutcome extends Equatable {
   /// [dialogueId] once the conversation is open.
   final String? shownItemId;
 
+  /// A puzzle to open, if the rule asked for one (`openPuzzle`).
+  final String? puzzleId;
+
   @override
   List<Object?> get props => [
     progress,
@@ -43,6 +47,7 @@ class TapOutcome extends Equatable {
     inspectionId,
     dialogueId,
     shownItemId,
+    puzzleId,
   ];
 }
 
@@ -107,6 +112,7 @@ class TapHotspot {
           inspectionId: value.inspectionId,
           dialogueId: value.dialogueId,
           shownItemId: value.dialogueId == null ? null : resolved.shownItemId,
+          puzzleId: value.puzzleId,
         ),
       ),
       Failed(:final failure) => Failed(failure),

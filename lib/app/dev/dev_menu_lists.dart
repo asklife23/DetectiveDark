@@ -6,7 +6,7 @@ import 'package:detective_dark/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
 /// The pages of the developer menu, one per tab: scenes, items, notes,
-/// flags and presets. Each is a list of IDs to tap.
+/// flags, puzzles and presets. Each is a list of IDs to tap.
 ///
 /// What the player already has (and the scene they stand in) is marked and
 /// cannot be tapped again.
@@ -17,6 +17,7 @@ class DevMenuLists extends StatelessWidget {
     required this.onGiveItem,
     required this.onAddNote,
     required this.onSetFlag,
+    required this.onSolvePuzzle,
     required this.onLoadPreset,
     super.key,
   });
@@ -26,6 +27,7 @@ class DevMenuLists extends StatelessWidget {
   final ValueChanged<String> onGiveItem;
   final ValueChanged<String> onAddNote;
   final ValueChanged<String> onSetFlag;
+  final ValueChanged<String> onSolvePuzzle;
   final ValueChanged<DevPreset> onLoadPreset;
 
   @override
@@ -60,6 +62,11 @@ class DevMenuLists extends StatelessWidget {
           ids: catalog.flags,
           isDone: (flag) => progress?.hasFlag(flag) ?? false,
           onTap: onSetFlag,
+        ),
+        _IdList(
+          ids: catalog.puzzleIds,
+          isDone: (id) => progress?.hasSolved(id) ?? false,
+          onTap: onSolvePuzzle,
         ),
         if (state.presets.isEmpty)
           _Message(l10n.devMenuNoPresets)

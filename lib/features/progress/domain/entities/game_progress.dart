@@ -24,6 +24,8 @@ class GameProgress extends Equatable {
     this.spokenLines = const {},
     this.firedTriggers = const {},
     this.askedTopics = const {},
+    this.solvedPuzzles = const {},
+    this.puzzleStates = const {},
     this.playTimeSeconds = 0,
   });
 
@@ -65,6 +67,15 @@ class GameProgress extends Equatable {
   /// The effects of a topic run only the first time it is asked.
   final Set<String> askedTopics;
 
+  /// IDs of the puzzles the player has solved (ADR 0020). A solved puzzle
+  /// stays solved and is not opened again.
+  final Set<String> solvedPuzzles;
+
+  /// Half-finished settings of puzzles that keep them (the direction of
+  /// each piece): puzzle ID → one number per piece. What a number means is
+  /// up to the puzzle type. The entry is removed when the puzzle is solved.
+  final Map<String, List<int>> puzzleStates;
+
   final int playTimeSeconds;
 
   /// Hotspot IDs are unique only inside their scene, so a hidden hotspot is
@@ -99,6 +110,11 @@ class GameProgress extends Equatable {
 
   bool hasAsked(String dialogueId, String topicId) =>
       askedTopics.contains(topicKey(dialogueId, topicId));
+
+  bool hasSolved(String puzzleId) => solvedPuzzles.contains(puzzleId);
+
+  /// The stored setting of a puzzle; null when it has none.
+  List<int>? puzzleState(String puzzleId) => puzzleStates[puzzleId];
 
   bool isHotspotHidden(String sceneId, String hotspotId) =>
       hiddenHotspots.contains(hotspotKey(sceneId, hotspotId));
@@ -188,6 +204,35 @@ class GameProgress extends Equatable {
       ? this
       : _copy(askedTopics: {...askedTopics, topicKey(dialogueId, topicId)});
 
+  /// Marks the puzzle as solved and drops its half-finished setting. No
+  /// change if it already was solved.
+  GameProgress withSolvedPuzzle(String puzzleId) => hasSolved(puzzleId)
+      ? this
+      : _copy(
+          solvedPuzzles: {...solvedPuzzles, puzzleId},
+          puzzleStates: {
+            for (final entry in puzzleStates.entries)
+              if (entry.key != puzzleId) entry.key: entry.value,
+          },
+        );
+
+  /// Stores the setting of an unsolved puzzle. No change for a solved
+  /// puzzle or an equal setting.
+  GameProgress withPuzzleState(String puzzleId, List<int> values) {
+    final current = puzzleStates[puzzleId];
+    if (hasSolved(puzzleId)) return this;
+    if (current != null &&
+        current.length == values.length &&
+        Iterable<int>.generate(
+          values.length,
+        ).every((index) => current[index] == values[index])) {
+      return this;
+    }
+    return _copy(
+      puzzleStates: {...puzzleStates, puzzleId: List.unmodifiable(values)},
+    );
+  }
+
   /// The same progress with another play time. The play time is counted
   /// by the save, not by the game rules: it is stamped when the progress is
   /// written.
@@ -206,6 +251,8 @@ class GameProgress extends Equatable {
     Set<String>? spokenLines,
     Set<String>? firedTriggers,
     Set<String>? askedTopics,
+    Set<String>? solvedPuzzles,
+    Map<String, List<int>>? puzzleStates,
   }) {
     return GameProgress(
       caseId: caseId,
@@ -220,6 +267,8 @@ class GameProgress extends Equatable {
       spokenLines: spokenLines ?? this.spokenLines,
       firedTriggers: firedTriggers ?? this.firedTriggers,
       askedTopics: askedTopics ?? this.askedTopics,
+      solvedPuzzles: solvedPuzzles ?? this.solvedPuzzles,
+      puzzleStates: puzzleStates ?? this.puzzleStates,
       playTimeSeconds: playTimeSeconds ?? this.playTimeSeconds,
     );
   }
@@ -238,6 +287,8 @@ class GameProgress extends Equatable {
     spokenLines,
     firedTriggers,
     askedTopics,
+    solvedPuzzles,
+    puzzleStates,
     playTimeSeconds,
   ];
 }

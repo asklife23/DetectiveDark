@@ -13,6 +13,8 @@ import 'package:detective_dark/features/notebook/data/repositories/asset_note_ca
 import 'package:detective_dark/features/progress/data/migrations/json_save_codec.dart';
 import 'package:detective_dark/features/progress/domain/entities/game_progress.dart';
 import 'package:detective_dark/features/progress/domain/repositories/progress_repository.dart';
+import 'package:detective_dark/features/puzzles/data/repositories/asset_puzzle_catalog_repository.dart';
+import 'package:detective_dark/features/puzzles/domain/usecases/solve_puzzle.dart';
 import 'package:detective_dark/features/scene_engine/data/models/codec_rule_parser.dart';
 import 'package:detective_dark/features/scene_engine/data/repositories/asset_scene_content_repository.dart';
 import 'package:flutter/services.dart';
@@ -50,6 +52,14 @@ void main() {
       dialogueCatalog: AssetDialogueCatalogRepository(
         source,
         const CodecRuleParser(),
+      ),
+      puzzleCatalog: AssetPuzzleCatalogRepository(
+        source,
+        const CodecRuleParser(),
+      ),
+      solvePuzzle: SolvePuzzle(
+        pipeline: game.pipeline,
+        clock: GameHarness.clock,
       ),
       presetSource: DevPresetSource(bundle),
       progressRepository: game.progress,

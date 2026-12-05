@@ -31,6 +31,7 @@ class SceneState extends Equatable {
     this.activeInspection,
     this.activeDialogueId,
     this.shownItemId,
+    this.activePuzzleId,
   });
 
   final SceneStatus status;
@@ -72,10 +73,18 @@ class SceneState extends Equatable {
   /// the conversation [activeDialogueId] has opened. Null otherwise.
   final String? shownItemId;
 
+  /// The puzzle that is open, if any (`openPuzzle`, ADR 0020). Interface
+  /// state like the two panels; only one of the three is open at a time.
+  final String? activePuzzleId;
+
   /// Navigation stack, root first.
   List<String> get stack => progress?.sceneStack ?? const [];
 
   bool get canGoBack => stack.length > 1;
+
+  /// Whether the Back button is drawn: a close-up can be left, and so can
+  /// an open puzzle, which covers the scene even in a main location.
+  bool get showsBack => canGoBack || activePuzzleId != null;
 
   bool get isReady => status == SceneStatus.ready;
 
@@ -84,7 +93,8 @@ class SceneState extends Equatable {
       isReady &&
       transitionPhase == TransitionPhase.idle &&
       activeInspection == null &&
-      activeDialogueId == null;
+      activeDialogueId == null &&
+      activePuzzleId == null;
 
   SceneState _copy({
     GameProgress? progress,
@@ -97,6 +107,7 @@ class SceneState extends Equatable {
     InspectionDefinition? Function()? activeInspection,
     String? Function()? activeDialogueId,
     String? Function()? shownItemId,
+    String? Function()? activePuzzleId,
   }) {
     return SceneState(
       status: status,
@@ -120,6 +131,9 @@ class SceneState extends Equatable {
           ? this.activeDialogueId
           : activeDialogueId(),
       shownItemId: shownItemId == null ? this.shownItemId : shownItemId(),
+      activePuzzleId: activePuzzleId == null
+          ? this.activePuzzleId
+          : activePuzzleId(),
     );
   }
 
@@ -138,5 +152,6 @@ class SceneState extends Equatable {
     activeInspection,
     activeDialogueId,
     shownItemId,
+    activePuzzleId,
   ];
 }

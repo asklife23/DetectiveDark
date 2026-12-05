@@ -316,6 +316,12 @@ abstract class AppLocalizations {
   /// **'Flags'**
   String get devMenuTabFlags;
 
+  /// Developer menu: tab that lists the puzzles to mark as solved.
+  ///
+  /// In en, this message translates to:
+  /// **'Puzzles'**
+  String get devMenuTabPuzzles;
+
   /// Developer menu: tab that lists the named game states that can be loaded.
   ///
   /// In en, this message translates to:

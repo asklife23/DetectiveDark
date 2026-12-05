@@ -1201,7 +1201,7 @@ etkileşimlerinin ADR'leri kendi adımlarında yazılır). Devlog: `docs/devlog/
     deneme sayısı 2, toplam süre, ipucu sayısı; "Kopyala" metni panoya verir.
 30. Uygulamayı tamamen kapat, aç → kasa çözülmüş, vanalar çözülmüş, bölüm ilerlemiş, suçlama sonucu duruyor.
 
-### [ ] 5.1 Bulmaca altyapısı
+### [x] 5.1 Bulmaca altyapısı
 **Amaç:** Bulmacaların ortak iskeletini kurmak: içerik formatı, açma / çözme akışı, kayıt ve çizim. Bulmaca, oyunun
 çizdiği genel bir panel **değildir**: yakın plan görselinin üstünde oynanır (ADR 0020).
 **Yapılacaklar:**

@@ -125,6 +125,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get devMenuTabFlags => 'Flags';
 
   @override
+  String get devMenuTabPuzzles => 'Puzzles';
+
+  @override
   String get devMenuTabPresets => 'Presets';
 
   @override

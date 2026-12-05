@@ -11,8 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../helpers/progress_fixtures.dart';
 import '../../../../helpers/slice_fixtures.dart';
 
-/// v1 → v2 of an invented future: `playTimeSeconds` becomes
-/// `playTimeMinutes`. Version 2 is not what the DTO reads, so this codec
+/// One step into an invented future: `playTimeSeconds` becomes
+/// `playTimeMinutes`. That version is not what the DTO reads, so this codec
 /// can only prove what happens *around* the DTO.
 Map<String, dynamic> _renamePlayTime(Map<String, dynamic> json) => {
   for (final entry in json.entries)
@@ -46,24 +46,34 @@ void main() {
     expect(strings.where((value) => value.contains(' ')), isEmpty);
   });
 
-  // The file is a real save of format version 1. It must stay readable for
-  // as long as the game exists, and until a migration is added the game
-  // must keep writing exactly this format.
-  group('the stored example of format version 1', () {
-    final example = File('test/fixtures/saves/save_v1.json').readAsStringSync();
+  // Each file is a real save of one format version. They must stay
+  // readable for as long as the game exists (older ones through the
+  // migrations), and the game must keep writing exactly the newest format
+  // until a migration is added.
+  savedExamples.forEach((version, expected) {
+    group('the stored example of format version $version', () {
+      final example = File(
+        'test/fixtures/saves/save_v$version.json',
+      ).readAsStringSync();
 
-    test('still decodes to the same progress', () {
-      expect(codec.decode(example).valueOrNull, richProgress);
-    });
+      test('still decodes to the same progress', () {
+        expect(jsonOf(example)['schemaVersion'], version);
+        expect(codec.decode(example).valueOrNull, expected);
+      });
 
-    test('is what the game writes while the format is at version 1. If '
-        'this fails, the save format changed: add a migration and a new '
-        'example instead of editing this one', () {
-      expect(jsonOf(example)['schemaVersion'], 1);
-      if (codec.version == 1) {
-        expect(jsonOf(codec.encode(richProgress)), jsonOf(example));
-      }
+      test('is what the game writes while the format is at this version. '
+          'If this fails, the save format changed: add a migration and a '
+          'new example instead of editing this one', () {
+        if (codec.version == version) {
+          expect(jsonOf(codec.encode(expected)), jsonOf(example));
+        }
+      });
     });
+  });
+
+  test('there is a stored example for the version this build writes', () {
+    expect(savedExamples.keys, contains(codec.version));
+    expect(savedExamples[codec.version], richProgress);
   });
 
   group('a text that is not a save is reported as corrupt', () {
@@ -130,12 +140,15 @@ void main() {
 
   group('with migrations', () {
     const future = JsonSaveCodec(
-      migrator: SaveMigrator(migrations: [_renamePlayTime]),
+      migrator: SaveMigrator(migrations: [...saveMigrations, _renamePlayTime]),
     );
 
     test('writes the new version number', () {
-      expect(future.version, 2);
-      expect(jsonOf(future.encode(newGame))['schemaVersion'], 2);
+      expect(future.version, codec.version + 1);
+      expect(
+        jsonOf(future.encode(newGame))['schemaVersion'],
+        codec.version + 1,
+      );
     });
 
     test('an old save is migrated before its fields are checked', () {
@@ -150,13 +163,13 @@ void main() {
 
     test('what was too new for the old build is readable for the new '
         'one', () {
-      final v2 = jsonOf(future.encode(newGame));
+      final newer = jsonOf(future.encode(newGame));
 
       expect(
-        codec.decode(jsonEncode(v2)).failureOrNull,
+        codec.decode(jsonEncode(newer)).failureOrNull,
         isA<SaveTooNewFailure>(),
       );
-      expect(future.decode(jsonEncode(v2)).valueOrNull, newGame);
+      expect(future.decode(jsonEncode(newer)).valueOrNull, newGame);
     });
   });
 

@@ -148,6 +148,10 @@
   "@devMenuTabFlags": {
     "description": "Developer menu: tab that lists the story flags that can be set."
   },
+  "devMenuTabPuzzles": "Puzzles",
+  "@devMenuTabPuzzles": {
+    "description": "Developer menu: tab that lists the puzzles to mark as solved."
+  },
   "devMenuTabPresets": "Presets",
   "@devMenuTabPresets": {
     "description": "Developer menu: tab that lists the named game states that can be loaded."

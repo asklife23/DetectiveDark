@@ -22,7 +22,7 @@ part 'scene_state.dart';
 
 /// Runs the scene view: which scene is on screen, what it looks like, what
 /// a tap does, the navigation stack, transitions, the inspection panel and
-/// which conversation is open.
+/// which conversation or puzzle is open.
 ///
 /// Events are handled strictly one after another. A save is asynchronous,
 /// so without this two quick taps could run the same rule twice.
@@ -66,6 +66,7 @@ class SceneBloc extends Bloc<SceneEvent, SceneState> {
       InspectionRequested() => _onInspectionRequested(event, emit),
       InspectionClosed() => _onInspectionClosed(emit),
       DialogueClosed() => _onDialogueClosed(emit),
+      PuzzleClosed() => _onPuzzleClosed(emit),
       _ProgressChanged() => _onProgressChanged(event, emit),
     };
   }
@@ -121,6 +122,7 @@ class SceneBloc extends Bloc<SceneEvent, SceneState> {
             activeInspection: () => inspection,
             activeDialogueId: () => outcome.dialogueId,
             shownItemId: () => outcome.shownItemId,
+            activePuzzleId: () => outcome.puzzleId,
           ),
         );
         if (outcome.navigation case final navigation?) {
@@ -142,6 +144,11 @@ class SceneBloc extends Bloc<SceneEvent, SceneState> {
     // Back closes the conversation first and leaves the scene alone.
     if (state.activeDialogueId != null) {
       emit(_withoutDialogue());
+      return;
+    }
+    // A puzzle is a close-up of its own: Back leaves it, not the scene.
+    if (state.activePuzzleId != null) {
+      emit(state._copy(activePuzzleId: () => null));
       return;
     }
     if (state.transitionPhase != TransitionPhase.idle || !state.canGoBack) {
@@ -246,6 +253,11 @@ class SceneBloc extends Bloc<SceneEvent, SceneState> {
   Future<void> _onDialogueClosed(Emitter<SceneState> emit) async {
     if (state.activeDialogueId == null) return;
     emit(_withoutDialogue());
+  }
+
+  Future<void> _onPuzzleClosed(Emitter<SceneState> emit) async {
+    if (state.activePuzzleId == null) return;
+    emit(state._copy(activePuzzleId: () => null));
   }
 
   SceneState _withoutDialogue() =>

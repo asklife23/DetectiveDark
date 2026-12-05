@@ -39,6 +39,7 @@ class EffectOutcome extends Equatable {
     this.navigation,
     this.inspectionId,
     this.dialogueId,
+    this.puzzleId,
   });
 
   /// The progress after all effects. Save it in one step.
@@ -56,6 +57,9 @@ class EffectOutcome extends Equatable {
   /// A conversation to open, if any (`talk`).
   final String? dialogueId;
 
+  /// A puzzle to open, if any (`openPuzzle`).
+  final String? puzzleId;
+
   @override
   List<Object?> get props => [
     progress,
@@ -63,6 +67,7 @@ class EffectOutcome extends Equatable {
     navigation,
     inspectionId,
     dialogueId,
+    puzzleId,
   ];
 }
 
@@ -70,8 +75,8 @@ class EffectOutcome extends Equatable {
 ///
 /// It has no side effects: it neither saves nor publishes. That keeps every
 /// rule atomic (all its effects end up in a single save) and makes the whole
-/// effect system testable with plain values. Puzzle `onSolved` effects
-/// (Phase 5) go through the same class.
+/// effect system testable with plain values. Puzzle `onSolved` effects go
+/// through the same class.
 class EffectApplier {
   const EffectApplier();
 
@@ -85,6 +90,7 @@ class EffectApplier {
     GoToScene? navigation;
     String? inspectionId;
     String? dialogueId;
+    String? puzzleId;
 
     final hotspotId = context.hotspotId;
     final usedItemId = context.usedItemId;
@@ -170,6 +176,9 @@ class EffectApplier {
           // Opening a conversation saves nothing; the panel is interface
           // state. The caller opens it.
           dialogueId = id;
+        case OpenPuzzle(puzzleId: final id):
+          // A solved puzzle stays closed (ADR 0020).
+          if (!next.hasSolved(id)) puzzleId = id;
       }
     }
 
@@ -179,6 +188,7 @@ class EffectApplier {
       navigation: navigation,
       inspectionId: inspectionId,
       dialogueId: dialogueId,
+      puzzleId: puzzleId,
     );
   }
 }

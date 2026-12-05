@@ -1,7 +1,8 @@
 import 'package:detective_dark/features/scene_engine/domain/entities/condition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/effect.dart';
+import 'package:detective_dark/features/scene_engine/domain/entities/scene_visual.dart';
 
-/// Reads conditions and effects from their JSON form.
+/// Reads conditions, effects and pictures from their JSON form.
 ///
 /// The rule language (`when` / `do`) is the same everywhere: in hotspots,
 /// in triggers, in dialogue topics and, later, in items. The code that
@@ -15,4 +16,11 @@ abstract interface class RuleParser {
 
   /// Throws a [FormatException] when one entry is not a valid effect.
   List<Effect> parseEffects(List<dynamic> json);
+
+  /// Reads a picture (`visual`: background or placeholder, overlay text,
+  /// filter preset), the same shape a scene uses. A puzzle is played on
+  /// one (ADR 0020).
+  ///
+  /// Throws a [FormatException] for anything that is not a valid visual.
+  SceneVisual parseVisual(Object? json);
 }

@@ -8,25 +8,10 @@ import 'package:detective_dark/features/scene_engine/domain/entities/scene_visua
 import 'package:detective_dark/features/scene_engine/domain/services/content_checks.dart';
 import 'package:detective_dark/features/scene_engine/domain/services/content_issue.dart';
 import 'package:detective_dark/features/scene_engine/domain/services/interaction_resolver.dart';
-import 'package:equatable/equatable.dart';
 
+export 'package:detective_dark/features/scene_engine/domain/services/content_checks.dart'
+    show KnownStyleNames;
 export 'package:detective_dark/features/scene_engine/domain/services/content_issue.dart';
-
-/// Names that exist in code and are only referenced by content.
-class KnownStyleNames extends Equatable {
-  const KnownStyleNames({
-    required this.overlayStyles,
-    required this.filterPresets,
-    required this.placeholderStyles,
-  });
-
-  final Set<String> overlayStyles;
-  final Set<String> filterPresets;
-  final Set<String> placeholderStyles;
-
-  @override
-  List<Object?> get props => [overlayStyles, filterPresets, placeholderStyles];
-}
 
 /// Checks a whole case for mistakes a player would otherwise find: broken
 /// references, missing texts, misspelled flags, unreachable scenes.
@@ -52,7 +37,8 @@ class ContentValidator {
   /// message bar). No hotspot may reach into it.
   ///
   /// [dialogueTopics] are the conversations that exist (dialogue ID → topic
-  /// IDs), for the references of `talk` and `topicAsked`.
+  /// IDs), for the references of `talk` and `topicAsked`. [puzzleIds] are
+  /// the puzzles that exist, for `openPuzzle` and `puzzleSolved`.
   ///
   /// [usedTextKeys], when given, is filled with every text key the content
   /// refers to. Hand the set to [unusedTextWarnings] once every validator
@@ -65,6 +51,7 @@ class ContentValidator {
     required KnownStyleNames styles,
     double reservedBottomStrip = 0,
     Map<String, Set<String>> dialogueTopics = const {},
+    Set<String> puzzleIds = const {},
     Set<String>? usedTextKeys,
   }) {
     final checks = ContentChecks(
@@ -73,6 +60,7 @@ class ContentValidator {
       notes: notes,
       textKeysByLanguage: textKeysByLanguage,
       dialogueTopics: dialogueTopics,
+      puzzleIds: puzzleIds,
       usedTextKeys: usedTextKeys,
     );
     validateWith(
@@ -166,9 +154,6 @@ class ContentValidator {
 class _Run {
   _Run(this.checks, this.styles, this.reservedBottomStrip);
 
-  /// Absorbs floating point noise such as `0.76 + 0.11 = 0.8700000000000001`.
-  static const _tolerance = 1e-9;
-
   final ContentChecks checks;
   final KnownStyleNames styles;
   final double reservedBottomStrip;
@@ -215,15 +200,11 @@ class _Run {
     for (final hotspot in scene.hotspots) {
       final at = '$where / hotspot ${hotspot.id}';
       if (!seen.add(hotspot.id)) add(at, 'duplicate hotspot ID in this scene');
-      if (!hotspot.rect.isValid) add(at, 'rect is outside 0–1 or empty');
-      if (hotspot.rect.bottom > 1 - reservedBottomStrip + _tolerance) {
-        add(
-          at,
-          'reaches into the bottom strip kept for the message bar '
-          '(bottom ${hotspot.rect.bottom.toStringAsFixed(3)}, limit '
-          '${(1 - reservedBottomStrip).toStringAsFixed(3)})',
-        );
-      }
+      checks.tapArea(
+        at,
+        hotspot.rect,
+        reservedBottomStrip: reservedBottomStrip,
+      );
       text(at, hotspot.labelKey);
       if (hotspot.visibleWhen case final visibleWhen?) {
         condition('$at / visibleWhen', visibleWhen);
@@ -265,6 +246,15 @@ class _Run {
         if (talks > 0 && (goesAway || inspects > 0)) {
           add(ruleAt, 'talk cannot be combined with goToScene or inspect');
         }
+        // A puzzle covers the scene: the same rule again (ADR 0020).
+        final puzzles = rule.effects.whereType<OpenPuzzle>().length;
+        if (puzzles > 1) add(ruleAt, 'more than one openPuzzle effect');
+        if (puzzles > 0 && (goesAway || inspects > 0 || talks > 0)) {
+          add(
+            ruleAt,
+            'openPuzzle cannot be combined with goToScene, inspect or talk',
+          );
+        }
       }
     }
   }
@@ -286,32 +276,12 @@ class _Run {
     }
   }
 
-  void visual(String where, SceneVisual visual) {
-    if (!styles.placeholderStyles.contains(visual.placeholderStyle)) {
-      add(where, 'unknown placeholder style "${visual.placeholderStyle}"');
-    }
-    final preset = visual.filterPreset;
-    if (preset != null && !styles.filterPresets.contains(preset)) {
-      add(where, 'unknown filter preset "$preset"');
-    }
-    overlays(where, visual.overlays);
-  }
+  void visual(String where, SceneVisual visual) =>
+      checks.visual(where, visual, styles);
 
   /// Overlay text of a visual or of an object in a scene.
-  void overlays(String where, List<VisualOverlay> overlays) {
-    for (final overlay in overlays) {
-      if (!overlay.rect.isValid) {
-        add(where, 'overlay rect is outside 0–1 or empty');
-      }
-      switch (overlay) {
-        case TextOverlay(:final textKey, :final style):
-          text('$where / overlay', textKey);
-          if (!styles.overlayStyles.contains(style)) {
-            add(where, 'unknown overlay style "$style"');
-          }
-      }
-    }
-  }
+  void overlays(String where, List<VisualOverlay> overlays) =>
+      checks.overlays(where, overlays, styles);
 
   void triggers() {
     final seen = <String>{};

@@ -13,16 +13,20 @@ class DevCatalog extends Equatable {
     required this.itemIds,
     required this.noteIds,
     required this.flags,
+    this.puzzleIds = const [],
   });
 
   /// [itemIds] and [noteIds] are the keys of the item and note catalogs.
   /// The flags are the ones the content can set somewhere: in a hotspot
-  /// rule, on entering a scene, in a trigger or in a dialogue topic.
+  /// rule, on entering a scene, in a trigger, in a dialogue topic or in
+  /// [otherEffects] (what the puzzles do when they are solved).
   factory DevCatalog.fromContent({
     required CaseContent content,
     required Iterable<String> itemIds,
     required Iterable<String> noteIds,
     required Iterable<DialogueDefinition> dialogues,
+    Iterable<String> puzzleIds = const [],
+    Iterable<Effect> otherEffects = const [],
   }) {
     final effects = <Effect>[
       for (final scene in content.scenes.values) ...[
@@ -33,6 +37,7 @@ class DevCatalog extends Equatable {
       for (final trigger in content.triggers) ...trigger.effects,
       for (final dialogue in dialogues)
         for (final topic in dialogue.topics) ...topic.effects,
+      ...otherEffects,
     ];
     return DevCatalog(
       sceneIds: content.scenes.keys.toList()..sort(),
@@ -41,6 +46,7 @@ class DevCatalog extends Equatable {
       flags: {
         for (final effect in effects.whereType<SetFlag>()) effect.flag,
       }.toList()..sort(),
+      puzzleIds: puzzleIds.toList()..sort(),
     );
   }
 
@@ -48,6 +54,7 @@ class DevCatalog extends Equatable {
   final List<String> itemIds;
   final List<String> noteIds;
   final List<String> flags;
+  final List<String> puzzleIds;
 
   /// What [preset] refers to that the content does not have. Empty when
   /// the preset is sound. The content validation test runs this on the
@@ -68,5 +75,5 @@ class DevCatalog extends Equatable {
   }
 
   @override
-  List<Object?> get props => [sceneIds, itemIds, noteIds, flags];
+  List<Object?> get props => [sceneIds, itemIds, noteIds, flags, puzzleIds];
 }

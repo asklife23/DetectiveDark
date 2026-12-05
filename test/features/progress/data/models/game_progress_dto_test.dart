@@ -45,6 +45,8 @@ void main() {
       'spokenLines',
       'firedTriggers',
       'askedTopics',
+      'solvedPuzzles',
+      'puzzleStates',
       'playTimeSeconds',
     ]);
     expect((json['notes'] as List).last, {

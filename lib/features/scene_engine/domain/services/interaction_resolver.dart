@@ -109,6 +109,7 @@ class InteractionResolver {
     AtLeast() ||
     Visited() ||
     InScene() ||
-    HasAsked() => false,
+    HasAsked() ||
+    HasSolved() => false,
   };
 }

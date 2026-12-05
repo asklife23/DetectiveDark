@@ -33,6 +33,12 @@ class HudSidePanel extends StatelessWidget {
       (cubit) => cubit.state.isOpen,
     );
 
+    // A puzzle is played with taps on its picture alone: no item can be
+    // used on it, so the item panel rests while one is open.
+    final isPuzzling = context.select<SceneBloc, bool>(
+      (bloc) => bloc.state.activePuzzleId != null,
+    );
+
     return ColoredBox(
       color: AppColors.surface,
       child: SafeArea(
@@ -50,17 +56,20 @@ class HudSidePanel extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: ValueListenableBuilder(
-                  valueListenable: arrivingItemIds,
-                  builder: (context, arriving, _) => ItemSidebar(
-                    arrivingItemIds: arriving,
-                    onItemTap: isTalking
-                        ? (item) => context.read<DialogueCubit>().show(
-                            ShowItem(item.id),
-                          )
-                        : null,
-                    onExamine: (item) => context.read<SceneBloc>().add(
-                      InspectionRequested(inspectionForItem(item)),
+                child: IgnorePointer(
+                  ignoring: isPuzzling,
+                  child: ValueListenableBuilder(
+                    valueListenable: arrivingItemIds,
+                    builder: (context, arriving, _) => ItemSidebar(
+                      arrivingItemIds: arriving,
+                      onItemTap: isTalking
+                          ? (item) => context.read<DialogueCubit>().show(
+                              ShowItem(item.id),
+                            )
+                          : null,
+                      onExamine: (item) => context.read<SceneBloc>().add(
+                        InspectionRequested(inspectionForItem(item)),
+                      ),
                     ),
                   ),
                 ),

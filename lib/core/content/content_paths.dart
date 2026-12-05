@@ -13,7 +13,10 @@ enum ContentType {
   triggers(isOptional: true),
 
   /// Optional: a chapter without conversations.
-  dialogues(isOptional: true);
+  dialogues(isOptional: true),
+
+  /// Optional: a chapter without puzzles (ADR 0020).
+  puzzles(isOptional: true);
 
   const ContentType({this.isOptional = false});
 
@@ -41,6 +44,7 @@ enum ContentType {
 ///       inspections.json   or  inspections/*.json
 ///       triggers.json      or  triggers/*.json   (optional)
 ///       dialogues.json     or  dialogues/*.json  (optional)
+///       puzzles.json       or  puzzles/*.json    (optional)
 ///       text_en.json
 /// ```
 abstract final class ContentPaths {

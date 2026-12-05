@@ -4,6 +4,7 @@ import 'package:detective_dark/app/dev/dev_actions.dart';
 import 'package:detective_dark/app/dev/dev_catalog.dart';
 import 'package:detective_dark/app/dev/dev_preset.dart';
 import 'package:detective_dark/app/dev/dev_preset_source.dart';
+import 'package:detective_dark/core/error/failure.dart';
 import 'package:detective_dark/core/error/result.dart';
 import 'package:detective_dark/features/dialogue/domain/repositories/dialogue_catalog_repository.dart';
 import 'package:detective_dark/features/inventory/domain/repositories/item_catalog_repository.dart';
@@ -11,6 +12,9 @@ import 'package:detective_dark/features/notebook/domain/repositories/note_catalo
 import 'package:detective_dark/features/progress/domain/entities/game_progress.dart';
 import 'package:detective_dark/features/progress/domain/repositories/progress_repository.dart';
 import 'package:detective_dark/features/progress/domain/services/save_codec.dart';
+import 'package:detective_dark/features/puzzles/domain/entities/puzzle_definition.dart';
+import 'package:detective_dark/features/puzzles/domain/repositories/puzzle_catalog_repository.dart';
+import 'package:detective_dark/features/puzzles/domain/usecases/solve_puzzle.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/case_content.dart';
 import 'package:detective_dark/features/scene_engine/domain/repositories/scene_content_repository.dart';
 import 'package:equatable/equatable.dart';
@@ -80,6 +84,8 @@ class DevMenuCubit extends Cubit<DevMenuState> {
     required this._itemCatalog,
     required this._noteCatalog,
     required this._dialogueCatalog,
+    required this._puzzleCatalog,
+    required this._solvePuzzle,
     required this._presetSource,
     required this._progressRepository,
     required this._saveCodec,
@@ -91,12 +97,15 @@ class DevMenuCubit extends Cubit<DevMenuState> {
   final ItemCatalogRepository _itemCatalog;
   final NoteCatalogRepository _noteCatalog;
   final DialogueCatalogRepository _dialogueCatalog;
+  final PuzzleCatalogRepository _puzzleCatalog;
+  final SolvePuzzle _solvePuzzle;
   final DevPresetSource _presetSource;
   final ProgressRepository _progressRepository;
   final SaveCodec _saveCodec;
   final DevActions _actions;
 
   CaseContent? _content;
+  Map<String, PuzzleDefinition> _puzzles = const {};
   StreamSubscription<GameProgress>? _progressSubscription;
 
   Future<void> load() async {
@@ -106,17 +115,20 @@ class DevMenuCubit extends Cubit<DevMenuState> {
     final dialogues = (await _dialogueCatalog.loadDialogues(
       _caseId,
     )).valueOrNull;
+    final puzzles = (await _puzzleCatalog.loadPuzzles(_caseId)).valueOrNull;
     final presets = await _presetSource.load();
     if (isClosed) return;
 
     if (content == null ||
         items == null ||
         notes == null ||
-        dialogues == null) {
+        dialogues == null ||
+        puzzles == null) {
       emit(state.copyWith(status: DevMenuStatus.failed));
       return;
     }
     _content = content;
+    _puzzles = puzzles;
     emit(
       state.copyWith(
         status: DevMenuStatus.ready,
@@ -125,6 +137,10 @@ class DevMenuCubit extends Cubit<DevMenuState> {
           itemIds: items.keys,
           noteIds: notes.keys,
           dialogues: dialogues.values,
+          puzzleIds: puzzles.keys,
+          otherEffects: [
+            for (final puzzle in puzzles.values) ...puzzle.onSolved,
+          ],
         ),
         presets: presets,
         progress: _progressRepository.current,
@@ -146,6 +162,25 @@ class DevMenuCubit extends Cubit<DevMenuState> {
 
   Future<bool> setFlag(String flag) =>
       _run((content) => _actions.setFlag(content, flag));
+
+  /// Solves the puzzle as the player would: through the same use case, so
+  /// its `onSolved` effects and the triggers run.
+  Future<bool> solvePuzzle(String puzzleId) => _run((content) async {
+    final puzzle = _puzzles[puzzleId];
+    final progress = _progressRepository.current;
+    if (puzzle == null || progress == null) {
+      return const Failed(UnexpectedFailure('No such puzzle or no game.'));
+    }
+    final solved = await _solvePuzzle(
+      puzzle: puzzle,
+      progress: progress,
+      triggers: content.triggers,
+    );
+    return switch (solved) {
+      Success() => const Success(null),
+      Failed(:final failure) => Failed(failure),
+    };
+  });
 
   Future<bool> reset() => _run(_actions.reset);
 

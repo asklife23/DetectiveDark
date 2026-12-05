@@ -2,9 +2,10 @@ import 'package:detective_dark/features/progress/domain/entities/chat_log_entry.
 import 'package:detective_dark/features/progress/domain/entities/collected_note.dart';
 import 'package:detective_dark/features/progress/domain/entities/game_progress.dart';
 
-/// A progress that uses **every** field of the save, for tests that prove
-/// nothing is lost on the way to disk and back.
-const richProgress = GameProgress(
+/// A progress that uses every field the save had in **format version 1**.
+/// `test/fixtures/saves/save_v1.json` is this progress, written by the build
+/// of that time; it must stay readable for ever.
+const richProgressV1 = GameProgress(
   caseId: 'case01',
   chapterId: 'ch01',
   sceneStack: ['villa_exterior', 'statue_closeup'],
@@ -38,3 +39,21 @@ const richProgress = GameProgress(
   askedTopics: {'pharmacist/about_villa', 'barista/last_night'},
   playTimeSeconds: 754,
 );
+
+/// [richProgressV1] plus what format version 2 added (Phase 5.1): solved
+/// puzzles and half-finished puzzle settings. `save_v2.json` is this one.
+final GameProgress richProgressV2 = richProgressV1
+    .withSolvedPuzzle('hall_strongbox')
+    .withPuzzleState('demo_valves', const [1, 0, 3]);
+
+/// A progress that uses **every** field of the save as it is today, for
+/// tests that prove nothing is lost on the way to disk and back.
+final GameProgress richProgress = richProgressV2;
+
+/// The stored example saves: format version → the progress the file of
+/// that version (`test/fixtures/saves/save_v<N>.json`) must decode to.
+/// A new format version adds an entry and a file; old ones never change.
+final savedExamples = <int, GameProgress>{
+  1: richProgressV1,
+  2: richProgressV2,
+};

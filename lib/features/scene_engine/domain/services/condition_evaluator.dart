@@ -33,6 +33,7 @@ class ConditionEvaluator {
         dialogueId,
         topicId,
       ),
+      HasSolved(:final puzzleId) => progress.hasSolved(puzzleId),
     };
   }
 

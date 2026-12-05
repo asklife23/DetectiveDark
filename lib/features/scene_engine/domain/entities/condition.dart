@@ -141,3 +141,14 @@ final class HasAsked extends Condition {
   @override
   List<Object?> get props => [dialogueId, topicId];
 }
+
+/// True once the puzzle is solved (ADR 0020). Written
+/// `{"puzzleSolved": "id"}` in content. (`PuzzleSolved` is the event.)
+final class HasSolved extends Condition {
+  const HasSolved(this.puzzleId);
+
+  final String puzzleId;
+
+  @override
+  List<Object?> get props => [puzzleId];
+}

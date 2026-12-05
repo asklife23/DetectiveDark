@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:detective_dark/app/dev/dev_menu.dart';
 import 'package:detective_dark/app/dev/dev_preset_source.dart';
 import 'package:detective_dark/core/l10n/l10n.dart';
+import 'package:detective_dark/features/progress/data/migrations/save_migrator.dart';
 import 'package:detective_dark/features/progress/domain/repositories/progress_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -223,7 +224,7 @@ void main() {
 
         expect(find.text(l10n.devMenuSaveCopied), findsOneWidget);
         final saved = jsonDecode(clipboard()!) as Map<String, dynamic>;
-        expect(saved['schemaVersion'], 1);
+        expect(saved['schemaVersion'], const SaveMigrator().currentVersion);
         expect(saved['sceneStack'], ['villa_exterior']);
         expect(saved['inventory'], isEmpty);
 

@@ -9,6 +9,9 @@ import 'package:detective_dark/features/inventory/data/repositories/asset_item_c
 import 'package:detective_dark/features/inventory/domain/entities/item_definition.dart';
 import 'package:detective_dark/features/notebook/data/repositories/asset_note_catalog_repository.dart';
 import 'package:detective_dark/features/notebook/domain/entities/note_definition.dart';
+import 'package:detective_dark/features/puzzles/data/repositories/asset_puzzle_catalog_repository.dart';
+import 'package:detective_dark/features/puzzles/domain/entities/puzzle_definition.dart';
+import 'package:detective_dark/features/puzzles/domain/services/puzzle_validator.dart';
 import 'package:detective_dark/features/scene_engine/data/models/codec_rule_parser.dart';
 import 'package:detective_dark/features/scene_engine/data/repositories/asset_scene_content_repository.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/case_content.dart';
@@ -23,12 +26,14 @@ class LoadedCase {
     required this.notes,
     required this.dialogues,
     required this.textKeysByLanguage,
+    this.puzzles = const {},
   });
 
   final CaseContent content;
   final Map<String, ItemDefinition> items;
   final Map<String, NoteDefinition> notes;
   final Map<String, DialogueDefinition> dialogues;
+  final Map<String, PuzzleDefinition> puzzles;
 
   /// Language code → the text keys that exist in that language.
   final Map<String, Set<String>> textKeysByLanguage;
@@ -39,6 +44,7 @@ class LoadedCase {
     notes: notes,
     dialogues: dialogues,
     textKeysByLanguage: textKeysByLanguage,
+    puzzles: puzzles,
   );
 
   LoadedCase withDialogues(Map<String, DialogueDefinition> dialogues) =>
@@ -48,6 +54,7 @@ class LoadedCase {
         notes: notes,
         dialogues: dialogues,
         textKeysByLanguage: textKeysByLanguage,
+        puzzles: puzzles,
       );
 }
 
@@ -86,6 +93,12 @@ Future<LoadedCase> loadCaseForValidation(
     chapterLimit: chapterLimit,
   ).loadDialogues(caseId);
 
+  final puzzles = await AssetPuzzleCatalogRepository(
+    source,
+    const CodecRuleParser(),
+    chapterLimit: chapterLimit,
+  ).loadPuzzles(caseId);
+
   final textKeys = <String, Set<String>>{};
   for (final locale in AppLocalizations.supportedLocales) {
     final texts = await ContentTextLoader(
@@ -102,13 +115,14 @@ Future<LoadedCase> loadCaseForValidation(
     items: unwrap(items.valueOrNull, items.failureOrNull),
     notes: unwrap(notes.valueOrNull, notes.failureOrNull),
     dialogues: unwrap(dialogues.valueOrNull, dialogues.failureOrNull),
+    puzzles: unwrap(puzzles.valueOrNull, puzzles.failureOrNull),
     textKeysByLanguage: textKeys,
   );
 }
 
 /// Runs every validator on [loaded], the way the content validation test
-/// does: scenes first, then dialogues, then the flags (a flag may be set
-/// on one side and read on the other).
+/// does: scenes first, then dialogues and puzzles, then the flags (a flag may
+/// be set on one side and read on the other).
 ///
 /// With [reportUnusedTexts] the result also holds a warning for each text
 /// key nothing refers to. That is only meaningful for a whole case, not for
@@ -125,6 +139,7 @@ List<ContentIssue> validateLoadedCase(
     notes: loaded.notes,
     textKeysByLanguage: loaded.textKeysByLanguage,
     dialogueTopics: DialogueValidator.topicIds(loaded.dialogues),
+    puzzleIds: PuzzleValidator.ids(loaded.puzzles),
   );
   const ContentValidator().validateWith(
     checks,
@@ -135,6 +150,12 @@ List<ContentIssue> validateLoadedCase(
     dialogues: loaded.dialogues,
     checks: checks,
     portraitStyles: styles.placeholderStyles,
+  );
+  const PuzzleValidator().validate(
+    puzzles: loaded.puzzles,
+    checks: checks,
+    styles: styles,
+    reservedBottomStrip: reservedBottomStrip,
   );
   checks.flagIssues();
 

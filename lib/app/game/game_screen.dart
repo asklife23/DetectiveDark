@@ -11,6 +11,7 @@ import 'package:detective_dark/features/detective_chat/presentation/cubit/chat_c
 import 'package:detective_dark/features/dialogue/presentation/cubit/dialogue_cubit.dart';
 import 'package:detective_dark/features/inventory/presentation/cubit/inventory_cubit.dart';
 import 'package:detective_dark/features/notebook/presentation/cubit/notebook_cubit.dart';
+import 'package:detective_dark/features/puzzles/presentation/cubit/puzzle_cubit.dart';
 import 'package:detective_dark/features/scene_engine/presentation/bloc/scene_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -62,6 +63,13 @@ class GameScreen extends StatelessWidget {
         BlocProvider(
           create: (_) {
             final cubit = getIt<DialogueCubit>();
+            unawaited(cubit.load());
+            return cubit;
+          },
+        ),
+        BlocProvider(
+          create: (_) {
+            final cubit = getIt<PuzzleCubit>();
             unawaited(cubit.load());
             return cubit;
           },

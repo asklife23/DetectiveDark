@@ -24,6 +24,7 @@ abstract final class ConditionCodec {
     'visited',
     'inScene',
     'topicAsked',
+    'puzzleSolved',
   ];
 
   static const _atLeastKeys = {'count', 'of'};
@@ -50,6 +51,7 @@ abstract final class ConditionCodec {
       'visited' => Visited(_id(key, value)),
       'inScene' => InScene(_id(key, value)),
       'topicAsked' => _topicAsked(value),
+      'puzzleSolved' => HasSolved(_id(key, value)),
       _ => throw FormatException(
         'Unknown condition "$key". Known: ${knownKeys.join(', ')}.',
       ),

@@ -2,6 +2,7 @@ import 'package:detective_dark/core/error/failure.dart';
 import 'package:detective_dark/core/logging/app_logger.dart';
 import 'package:detective_dark/features/progress/data/datasources/local/app_database.dart';
 import 'package:detective_dark/features/progress/data/datasources/local/save_slots_dao.dart';
+import 'package:detective_dark/features/progress/data/migrations/save_migrator.dart';
 import 'package:detective_dark/features/progress/data/repositories/drift_progress_repository.dart';
 import 'package:detective_dark/features/progress/data/services/play_time_counter.dart';
 import 'package:detective_dark/features/progress/domain/entities/game_progress.dart';
@@ -198,7 +199,7 @@ void main() {
       expect(stored.localRevision, 2);
       expect(stored.isDirty, isTrue);
       expect(stored.updatedAtUtcMs, 5000);
-      expect(stored.schemaVersion, 1);
+      expect(stored.schemaVersion, const SaveMigrator().currentVersion);
       expect(stored.sceneId, 'villa_exterior');
     });
   });
@@ -348,15 +349,18 @@ void main() {
 
   group('a save from a newer version of the game', () {
     test('is reported with both versions and left exactly as it is', () async {
-      const future = '{"schemaVersion":3,"somethingNew":true}';
-      await corrupt(future, schemaVersion: 3);
+      const future = '{"schemaVersion":99,"somethingNew":true}';
+      await corrupt(future, schemaVersion: 99);
       final repository = open();
 
       final failure = (await repository.load()).failureOrNull;
 
       expect(
         failure,
-        const SaveTooNewFailure(savedVersion: 3, supportedVersion: 1),
+        SaveTooNewFailure(
+          savedVersion: 99,
+          supportedVersion: const SaveMigrator().currentVersion,
+        ),
       );
       expect(await dao.readRawPayload(slot), future);
       expect(await dao.readBackups(), isEmpty);
@@ -364,7 +368,7 @@ void main() {
 
     test('is too new, not corrupt, even when this build cannot parse '
         'it', () async {
-      await corrupt('<save version="3"/>', schemaVersion: 3);
+      await corrupt('<save version="99"/>', schemaVersion: 99);
       final repository = open();
 
       expect(
@@ -376,7 +380,7 @@ void main() {
 
     test('is found by the version inside the payload when the column '
         'does not say so', () async {
-      await corrupt('{"schemaVersion":3,"somethingNew":true}');
+      await corrupt('{"schemaVersion":99,"somethingNew":true}');
       final repository = open();
 
       expect(
@@ -387,8 +391,8 @@ void main() {
     });
 
     test('cannot be overwritten: save fails and the disk stays', () async {
-      const future = '{"schemaVersion":3,"somethingNew":true}';
-      await corrupt(future, schemaVersion: 3);
+      const future = '{"schemaVersion":99,"somethingNew":true}';
+      await corrupt(future, schemaVersion: 99);
       final repository = open();
       await repository.load();
 

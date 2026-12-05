@@ -3,7 +3,26 @@ import 'package:detective_dark/features/notebook/domain/entities/note_definition
 import 'package:detective_dark/features/scene_engine/domain/entities/case_content.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/condition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/effect.dart';
+import 'package:detective_dark/features/scene_engine/domain/entities/normalized_rect.dart';
+import 'package:detective_dark/features/scene_engine/domain/entities/scene_visual.dart';
 import 'package:detective_dark/features/scene_engine/domain/services/content_issue.dart';
+import 'package:equatable/equatable.dart';
+
+/// Names that exist in code and are only referenced by content.
+class KnownStyleNames extends Equatable {
+  const KnownStyleNames({
+    required this.overlayStyles,
+    required this.filterPresets,
+    required this.placeholderStyles,
+  });
+
+  final Set<String> overlayStyles;
+  final Set<String> filterPresets;
+  final Set<String> placeholderStyles;
+
+  @override
+  List<Object?> get props => [overlayStyles, filterPresets, placeholderStyles];
+}
 
 /// The shared part of one content validation run: the checks every rule
 /// needs (does this text exist, does this condition point at real things,
@@ -23,10 +42,14 @@ class ContentChecks {
     required this.notes,
     required this.textKeysByLanguage,
     this.dialogueTopics = const {},
+    this.puzzleIds = const {},
     Set<String>? usedTextKeys,
   }) : usedTextKeys = usedTextKeys ?? {};
 
   static const _insideNotOrAtLeast = 'inside not / atLeast';
+
+  /// Absorbs floating point noise such as `0.76 + 0.11 = 0.8700000000000001`.
+  static const _tolerance = 1e-9;
 
   final CaseContent content;
   final Map<String, ItemDefinition> items;
@@ -40,11 +63,18 @@ class ContentChecks {
   /// dialogue feature (features must not depend on each other in a cycle).
   final Map<String, Set<String>> dialogueTopics;
 
+  /// The puzzles that exist, as plain IDs (the scene engine does not
+  /// depend on the puzzle feature).
+  final Set<String> puzzleIds;
+
   /// Every text key the content refers to, collected while checking.
   final Set<String> usedTextKeys;
 
   /// The dialogues some `talk` effect opens, collected while checking.
   final talkedDialogueIds = <String>{};
+
+  /// The puzzles some `openPuzzle` effect opens, collected while checking.
+  final openedPuzzleIds = <String>{};
 
   final _issues = <ContentIssue>[];
   final _flagsRead = <String, String>{};
@@ -120,6 +150,10 @@ class ContentChecks {
         } else if (!topics.contains(topicId)) {
           add(where, 'dialogue "$dialogueId" has no topic "$topicId"');
         }
+      case HasSolved(:final puzzleId):
+        if (!puzzleIds.contains(puzzleId)) {
+          add(where, 'unknown puzzle "$puzzleId"');
+        }
     }
   }
 
@@ -158,8 +192,64 @@ class ContentChecks {
         if (!dialogueTopics.containsKey(dialogueId)) {
           add(where, 'unknown dialogue "$dialogueId"');
         }
+      case OpenPuzzle(:final puzzleId):
+        openedPuzzleIds.add(puzzleId);
+        if (!puzzleIds.contains(puzzleId)) {
+          add(where, 'unknown puzzle "$puzzleId"');
+        }
       case HideHotspot():
         break;
+    }
+  }
+
+  /// A picture: its placeholder, filter preset and overlay text.
+  void visual(String where, SceneVisual visual, KnownStyleNames styles) {
+    if (!styles.placeholderStyles.contains(visual.placeholderStyle)) {
+      add(where, 'unknown placeholder style "${visual.placeholderStyle}"');
+    }
+    final preset = visual.filterPreset;
+    if (preset != null && !styles.filterPresets.contains(preset)) {
+      add(where, 'unknown filter preset "$preset"');
+    }
+    overlays(where, visual.overlays, styles);
+  }
+
+  /// Overlay text of a visual or of an object in a scene.
+  void overlays(
+    String where,
+    List<VisualOverlay> overlays,
+    KnownStyleNames styles,
+  ) {
+    for (final overlay in overlays) {
+      if (!overlay.rect.isValid) {
+        add(where, 'overlay rect is outside 0–1 or empty');
+      }
+      switch (overlay) {
+        case TextOverlay(:final textKey, :final style):
+          text('$where / overlay', textKey);
+          if (!styles.overlayStyles.contains(style)) {
+            add(where, 'unknown overlay style "$style"');
+          }
+      }
+    }
+  }
+
+  /// A place the player taps (a hotspot, a key or a piece of a puzzle): it
+  /// must lie inside the picture and outside the strip along the bottom
+  /// edge that the interface keeps for the detective message bar.
+  void tapArea(
+    String where,
+    NormalizedRect rect, {
+    required double reservedBottomStrip,
+  }) {
+    if (!rect.isValid) add(where, 'rect is outside 0–1 or empty');
+    if (rect.bottom > 1 - reservedBottomStrip + _tolerance) {
+      add(
+        where,
+        'reaches into the bottom strip kept for the message bar '
+        '(bottom ${rect.bottom.toStringAsFixed(3)}, limit '
+        '${(1 - reservedBottomStrip).toStringAsFixed(3)})',
+      );
     }
   }
 

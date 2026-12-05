@@ -60,6 +60,11 @@ final class DialogueClosed extends SceneEvent {
   const DialogueClosed();
 }
 
+/// The puzzle view was closed (by its own means, or the puzzle was solved).
+final class PuzzleClosed extends SceneEvent {
+  const PuzzleClosed();
+}
+
 /// The stored progress changed (possibly from another feature).
 final class _ProgressChanged extends SceneEvent {
   const _ProgressChanged(this.progress);

@@ -24,6 +24,8 @@ GameProgressDto _$GameProgressDtoFromJson(Map<String, dynamic> json) =>
           'spokenLines',
           'firedTriggers',
           'askedTopics',
+          'solvedPuzzles',
+          'puzzleStates',
           'playTimeSeconds',
         ],
       );
@@ -78,6 +80,19 @@ GameProgressDto _$GameProgressDtoFromJson(Map<String, dynamic> json) =>
           'askedTopics',
           (v) => (v as List<dynamic>).map((e) => e as String).toList(),
         ),
+        solvedPuzzles: $checkedConvert(
+          'solvedPuzzles',
+          (v) => (v as List<dynamic>).map((e) => e as String).toList(),
+        ),
+        puzzleStates: $checkedConvert(
+          'puzzleStates',
+          (v) => (v as Map<String, dynamic>).map(
+            (k, e) => MapEntry(
+              k,
+              (e as List<dynamic>).map((e) => (e as num).toInt()).toList(),
+            ),
+          ),
+        ),
         playTimeSeconds: $checkedConvert(
           'playTimeSeconds',
           (v) => (v as num).toInt(),
@@ -101,6 +116,8 @@ Map<String, dynamic> _$GameProgressDtoToJson(GameProgressDto instance) =>
       'spokenLines': instance.spokenLines,
       'firedTriggers': instance.firedTriggers,
       'askedTopics': instance.askedTopics,
+      'solvedPuzzles': instance.solvedPuzzles,
+      'puzzleStates': instance.puzzleStates,
       'playTimeSeconds': instance.playTimeSeconds,
     };
 

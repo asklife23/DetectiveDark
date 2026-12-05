@@ -4,8 +4,7 @@ import 'package:equatable/equatable.dart';
 /// One thing that happens when an interaction rule runs.
 ///
 /// The class is `sealed`: the effect applier must handle every kind, and
-/// adding a kind is an architecture decision (ADR first). `OpenPuzzle` and
-/// `PlayMedia` arrive in Phase 5.
+/// adding a kind is an architecture decision (ADR first).
 sealed class Effect extends Equatable {
   const Effect();
 }
@@ -121,4 +120,19 @@ final class Talk extends Effect {
 
   @override
   List<Object?> get props => [dialogueId];
+}
+
+/// Opens a puzzle on its close-up picture (ADR 0020).
+///
+/// Interface state like [Inspect] and [Talk]: it does not change the
+/// navigation stack and is not saved. For a puzzle that is already solved
+/// the effect does nothing; content swaps the rule of the hotspot with a
+/// `puzzleSolved` condition.
+final class OpenPuzzle extends Effect {
+  const OpenPuzzle(this.puzzleId);
+
+  final String puzzleId;
+
+  @override
+  List<Object?> get props => [puzzleId];
 }

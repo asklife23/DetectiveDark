@@ -33,6 +33,8 @@ class GameProgressDto {
     required this.spokenLines,
     required this.firedTriggers,
     required this.askedTopics,
+    required this.solvedPuzzles,
+    required this.puzzleStates,
     required this.playTimeSeconds,
   });
 
@@ -60,6 +62,11 @@ class GameProgressDto {
     spokenLines: _sorted(progress.spokenLines),
     firedTriggers: _sorted(progress.firedTriggers),
     askedTopics: _sorted(progress.askedTopics),
+    solvedPuzzles: _sorted(progress.solvedPuzzles),
+    puzzleStates: {
+      for (final id in _sorted(progress.puzzleStates.keys.toSet()))
+        id: progress.puzzleStates[id]!,
+    },
     playTimeSeconds: progress.playTimeSeconds,
   );
 
@@ -78,6 +85,12 @@ class GameProgressDto {
   final List<String> spokenLines;
   final List<String> firedTriggers;
   final List<String> askedTopics;
+
+  /// Since version 2.
+  final List<String> solvedPuzzles;
+
+  /// Since version 2: puzzle ID → one number per piece.
+  final Map<String, List<int>> puzzleStates;
   final int playTimeSeconds;
 
   static List<String> _sorted(Set<String> values) => values.toList()..sort();
@@ -103,6 +116,11 @@ class GameProgressDto {
       spokenLines: Set.unmodifiable(spokenLines),
       firedTriggers: Set.unmodifiable(firedTriggers),
       askedTopics: Set.unmodifiable(askedTopics),
+      solvedPuzzles: Set.unmodifiable(solvedPuzzles),
+      puzzleStates: Map.unmodifiable({
+        for (final entry in puzzleStates.entries)
+          entry.key: List<int>.unmodifiable(entry.value),
+      }),
       playTimeSeconds: playTimeSeconds,
     );
   }

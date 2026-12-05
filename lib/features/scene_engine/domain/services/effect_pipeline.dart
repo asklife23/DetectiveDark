@@ -100,6 +100,7 @@ class EffectPipeline {
         navigation: outcome.navigation,
         inspectionId: outcome.inspectionId,
         dialogueId: outcome.dialogueId,
+        puzzleId: outcome.puzzleId,
       ),
     );
   }

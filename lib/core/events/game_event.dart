@@ -90,3 +90,14 @@ final class TopicAsked extends GameEvent {
   @override
   List<Object?> get props => [dialogueId, topicId];
 }
+
+/// The player solved a puzzle (ADR 0020). Published before the events of
+/// the puzzle's `onSolved` effects.
+final class PuzzleSolved extends GameEvent {
+  const PuzzleSolved(this.puzzleId);
+
+  final String puzzleId;
+
+  @override
+  List<Object?> get props => [puzzleId];
+}
