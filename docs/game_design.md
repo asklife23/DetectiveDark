@@ -227,6 +227,10 @@ ekranı** çıkar. Bölüm 1 bu yüzden güçlü bir kapanışla biter.
 yerindedir, ama Bölüm 2'nin içeriği açılmaz. HUD'da "tam oyunu aç" girişi kalır ve ekranı yeniden açar. Satın alınca
 (veya tam oyunda) oyun kaldığı yerden, kesintisiz sürer.
 
+**Baştan başlamak:** Oyun içi menüde (HUD'daki menü düğmesi) **"Baştan başla"** vardır. Onay sorulur; onaylanınca
+ilerleme ve süre silinir ve oyun Bölüm 1'in başından başlar. Tek kayıt yuvası olduğu için eski oyun geri gelmez.
+Ana menüdeki "Yeni Oyun" ve suçlamada haklar bitince sunulan "Baştan oyna" aynı şeyi yapar.
+
 Yeni kişiler ve yeni mekanlar bölümle açılır (bkz. 9, "Ortam").
 
 ## 7. Platformlar ve para kazanma (taslak)
@@ -398,3 +402,7 @@ Aynı oyun ve aynı içerik her platformda çalışır; yalnızca satış biçim
     zorluğu doğru kanıtı seçmekte; fazladan bir kanıt yüzünden kaybetmek haksız olurdu, ama kanıtsız doğru tahmin de
     ödüllendirilmemeli. Paylaşılan sonuç metni spoiler içermez. (ADR 0023)
   - **Dedektifin adı Detective Dark** (3); ön adı geçmez. Gerekçe: oyunun adıyla aynı.
+- 2026-12-05: **Oyun içi menü ve "Baştan başla"** (6). Önceki tasarımda oyunu baştan başlatmanın tek yolu ana menüdeki
+  "Yeni Oyun" ve haklar bitince sunulan "Baştan oyna" idi. Gerekçe: oyun testi (Bölüm 1) ana menüden önce yapılıyor;
+  testçiler ikinci bir deneme veya takıldıklarında temiz bir başlangıç için oyunu yeniden başlatabilmeli. Onay
+  sorulur, çünkü tek kayıt yuvası vardır ve silinen ilerleme geri gelmez.

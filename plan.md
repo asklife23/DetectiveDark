@@ -56,7 +56,12 @@ Aşamalar numara sırasıyla değil, bu sırayla yapılır. Numaralar değişmez
   yalnızca Bölüm 1'i açar; 5.4c'deki satın alma düğmesi yer tutucudur. Mobil satın alma 8.2 / 8.4'te, Steam sahipliği
   11.3'te bağlanır; oyun kodu değişmez.
 - **Aşama 5 → Aşama 6:** 5.3'teki kayıt inceleme (ertelendi; yapılırsa) sessiz kurulur; sesi 6.1'de bağlanır.
-  5.5c'deki "Baştan oyna" oyun süresi sayacını sıfırlayan arayüzü kurar; 6.3'teki "Yeni Oyun" aynısını kullanır.
+  5.5c'deki `RestartCase` oyun süresi sayacını sıfırlayan arayüzü kurar ve oyun içi menüden açılır; 6.3'teki ana
+  menünün "Yeni Oyun"u aynı use case'i kullanır.
+- **"Baştan başla" → oyun testi (7.4c):** Testçiler ana menü (6.3) gelmeden de oyunu baştan başlatabilmelidir (ikinci
+  deneme, farklı yol, takılınca temiz başlangıç). Bu yüzden 5.5c'deki `RestartCase` yalnızca "haklar bitince"
+  ekranında değil, **oyun içi menüde de** (onay sorarak) vardır. Menü bütün derlemelerdedir (staging, prod, Steam);
+  geliştirici menüsüne bağlı değildir.
 - **Aşama 7 (Bölüm 1) → Aşama 5:** Hikaye ve bulmaca zinciri 5'te hazırlanan bulmaca türleriyle kurulur.
   Yeni bir bulmaca türü gerekirse önce Aşama 5'e adım olarak eklenir. 7.4a, 5.10'daki genel yer tutucu çizimlere
   dayanır.
@@ -1571,8 +1576,9 @@ yönlendirme kapalıdır:** bu aşamada kodu yazılmaz (bkz. Notlar 2026-11-16).
   - `SubmitAccusation(suspect, evidence)`: denemeyi kaydeder; kabulse `outcome = solved` + `onSolved` aynı kayıtta.
     Seçim kuralları: 1 ile `maxPicked` arası kanıt; yalnızca oyuncunun defterindeki notlar / satırlar; hak kalmışsa.
   - `RevealSolution`: haklar bitince; `outcome = revealed`. `onSolved` çalışmaz.
-  - `RestartCase`: haklar bitince; ilerleme **ve oyun süresi** sıfırlanır (yeni oyun, ilk bölümün giriş sahnesi).
-    Süreyi kayıt katmanı saydığı için sayacı sıfırlayan küçük bir domain arayüzü gerekir (bkz. Notlar 2026-11-16).
+  - `RestartCase`: ilerleme **ve oyun süresi** sıfırlanır (yeni oyun, ilk bölümün giriş sahnesi). Ön koşulu yoktur:
+    "haklar bitince" ekranı ve oyun içi menü (ikisi de 5.5c), ileride ana menü (6.3) çağırır. Süreyi kayıt katmanı
+    saydığı için sayacı sıfırlayan küçük bir domain arayüzü gerekir (bkz. Notlar 2026-11-16).
 - **Şüpheli portresi:** kişi notuna opsiyonel `portrait` (`placeholderStyle` + `image?`; konuşmadaki şekille aynı).
   Şüpheli listesindeki her not için zorunludur (doğrulayıcı). 7.3'teki "kişi dosyasında portre" de bu alanı kullanır.
 - **Olay:** `AccusationJudged(verdict)` (arayüz tepkisi ve 9.2 analitiği için).
@@ -1606,6 +1612,13 @@ yönlendirme kapalıdır:** bu aşamada kodu yazılmaz (bkz. Notlar 2026-11-16).
 **Yapılacaklar:**
 - **Haklar bitince:** iki seçenek: "Baştan oyna" (onay sorar; `RestartCase`) ve "Çözümü gör" (`RevealSolution` →
   `solutionTextKey` metni → sonuç ekranı).
+- **Oyun içi menü (oyun testinden önce gerekli; bkz. "Sıradan doğan bağımlılıklar"):** HUD'da sağ panelin en üstünde
+  küçük bir menü düğmesi. Menü `GameScreen` içinde bir katmandır (rota değil): **"Baştan başla"** (onay penceresi:
+  ilerlemenin ve sürenin silineceğini söyler; onaylanınca `RestartCase`, açık bütün katmanlar kapanır, oyun ilk
+  bölümün giriş sahnesinden başlar) ve **"Devam"** (menüyü kapatır). Vazgeçmek hiçbir şeyi değiştirmez. Menü açıkken
+  sahneye ve panellere dokunulamaz; Geri / `Esc` sırasında defter ve mesaj geçmişiyle aynı düzeydedir (önce menü
+  kapanır). Bütün derlemelerde vardır. 6.3 menüye "Ana menü", 6.4 "Ayarlar" girişini ekler. Metinler ARB'de.
+  `CLAUDE.md`'nin HUD ve Geri sırası maddeleri bu adımda güncellenir.
 - **Sonuç ekranı:** sonuç (çözüldü / çözüm gösterildi), deneme sayısı, toplam süre, kullanılan ipucu sayısı.
   Toplam süre için güncel oyun süresi kayıt katmanından okunur (bellekteki ilerlemede süre canlı değildir; küçük bir
   domain arayüzü, bkz. Notlar 2026-11-16).
@@ -1617,7 +1630,9 @@ yönlendirme kapalıdır:** bu aşamada kodu yazılmaz (bkz. Notlar 2026-11-16).
 - **Aşama kabulü:** kabul senaryosu 21–30 `acceptance_scenario.dart`'a eklenir (CI widget testi + Windows
   `integration_test`); kapat-aç testi yeni alanlarla genişler; profil ölçümü (bulmaca açılışı, suçlama ekranı);
   README ve ekran görüntüleri güncellenir.
-- **Testler:** restart (süre dahil sıfır), reveal, sonuç ekranı, paylaşım metni (spoiler yok), kabul senaryosu 29–30.
+- **Testler:** restart (süre dahil sıfır), reveal, sonuç ekranı, paylaşım metni (spoiler yok), oyun içi menü (vazgeç →
+  değişiklik yok; onay → giriş sahnesi, boş panel ve defter, süre 0; bulmaca veya konuşma açıkken de çalışır; Geri
+  sırası), kabul senaryosu 29–30.
   **Kabul kriterleri:** Kabul senaryosunun tamamı (1–30) CI'da ve Windows'ta geçiyor; telefonda manuel kontrol
   listesi devlog'da.
   **Commit:** `feat(case_flow): add case result screen and restart` ve `test: extend acceptance scenario for phase 5`
@@ -1661,6 +1676,8 @@ sürüklemeli sürümü; kendiliğinden yönlendirme (kapalı).
   yapılırsa) sesi, ses ayarları, arka planda susma.
 - [ ] 6.2 Dokunsal geri bildirim ve mikro animasyonlar.
 - [ ] 6.3 Uygulama ikonu, açılış ekranı (native splash), ana menü (Devam / Yeni Oyun / Ayarlar), yeni oyun onayı.
+  "Yeni Oyun" 5.5c'deki `RestartCase`'i kullanır (yeni use case yazılmaz); oyun içi menüye (5.5c) "Ana menü" girişi
+  eklenir.
 - [ ] 6.4 Ayarlar: ses, dil (birden fazla dil desteklendiğinde), hesap ve eşitleme durumu, gizlilik politikası bağlantısı, sürüm bilgisi.
 - [ ] 6.5 Performans ve erişilebilirlik: komşu sahnelerin önceden yüklenmesi, kullanılmayan görsellerin bellekten atılması,
   bellek ölçümü, yazı ölçeği, kontrast.
@@ -1704,7 +1721,8 @@ değerlendirilir; bulmaca veya hikaye değişikliği gerekiyorsa önce o yapıl�
   - **7.4c 10–15 kişiyle oyun testi** *(9.1'den sonra)*: yön bulma kararı verildi (harita yok, ADR 0017); testte
     yalnızca mekanlar arası yolların uzun gelip gelmediğine bakılır (çözüm yeni bir geçiş noktasıdır). İpucu
     bekleme süresi (60 sn) ve "eşya seçiliyken geçiş noktası" kuralı da bu testte değerlendirilir. Test sürümü
-    dağıtılmadan önce 9.1 (çökme raporlama) tamamlanmış olmalıdır.
+    dağıtılmadan önce 9.1 (çökme raporlama) tamamlanmış olmalıdır. Ana menü henüz yoktur; testçiler oyunu oyun içi
+    menüdeki "Baştan başla" ile (5.5c) yeniden başlatır.
 - [ ] 7.2 Dev flavor'da hotspot ve overlay editörü: hotspot, yazı (overlay) ve bulmaca bölgesi dikdörtgenlerini
   sürükleyip koordinatları JSON'a kopyalayan mini araç (çok sahneli bölümler için şart). İçerik yazıldıktan sonra
   yapılır: gerçek görsele göre ince ayar o zaman gerekir.
@@ -2314,3 +2332,7 @@ gerçek görseller hazırlanırken (Aşama 7) öne alınabilir; Bölüm 1 hazır
   4. **Sahiplik şimdilik aynı:** dev dışındaki derlemeler (staging dahil) yalnızca Bölüm 1'i açar. **Bölüm 2–4'ün
      oyun testi (7.5) gelince `staging` derlemesinde bu bölümlerin açılması gerekir;** 7.5'e not düşüldü, yol o adım
      detaylandırılırken seçilir.
+- 2026-12-05 (kullanıcı isteği): **"Baştan başla" oyun testinden (7.4c) önce oyunda olmalı;** testçiler ana menü (6.3)
+  gelmeden de baştan başlayabilmeli. 5.5a'daki `RestartCase`'in "haklar bitince" ön koşulu kalktı; 5.5c'ye oyun içi
+  menü (HUD'da menü düğmesi; "Baştan başla" onaylı, "Devam") eklendi; 6.3'teki "Yeni Oyun" aynı use case'i kullanır.
+  "Sıradan doğan bağımlılıklar"a ve 7.4c'ye işlendi; oyun tasarımı §6 ve değişiklik geçmişi güncellendi.
