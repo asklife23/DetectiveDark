@@ -1,5 +1,6 @@
 import 'package:detective_dark/features/scene_engine/domain/entities/condition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/effect.dart';
+import 'package:detective_dark/features/scene_engine/domain/entities/normalized_rect.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/scene_visual.dart';
 
 /// Reads conditions, effects and pictures from their JSON form.
@@ -23,4 +24,12 @@ abstract interface class RuleParser {
   ///
   /// Throws a [FormatException] for anything that is not a valid visual.
   SceneVisual parseVisual(Object? json);
+
+  /// Reads a rectangle in normalized coordinates (`x`, `y`, `width`,
+  /// `height`), the shape of a hotspot's `rect`: the keys of a keypad, the
+  /// pieces of a puzzle.
+  ///
+  /// Throws a [FormatException] for anything that is not a valid rectangle.
+  /// Whether it lies inside the picture is the validator's job.
+  NormalizedRect parseRect(Object? json);
 }

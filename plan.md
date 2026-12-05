@@ -1271,7 +1271,7 @@ etkileşimlerinin ADR'leri kendi adımlarında yazılır). Devlog: `docs/devlog/
   kayıtta → hotspot'a tekrar dokununca açılmaz. v1 kaydı v2 olarak açılır.
   **Commit:** `feat(puzzles): add puzzle framework, openPuzzle effect and puzzleSolved condition`
 
-### [ ] 5.2 Rakamlı tuş takımı
+### [x] 5.2 Rakamlı tuş takımı
 **Amaç:** İlk gerçek bulmaca türü: şifreli kilit. Tuş takımı dışındaki kilit türleri yazılmaz.
 **Yapılacaklar:**
 - `KeypadPuzzle` (`type: "keypad"`):
@@ -2336,3 +2336,11 @@ gerçek görseller hazırlanırken (Aşama 7) öne alınabilir; Bölüm 1 hazır
   gelmeden de baştan başlayabilmeli. 5.5a'daki `RestartCase`'in "haklar bitince" ön koşulu kalktı; 5.5c'ye oyun içi
   menü (HUD'da menü düğmesi; "Baştan başla" onaylı, "Devam") eklendi; 6.3'teki "Yeni Oyun" aynı use case'i kullanır.
   "Sıradan doğan bağımlılıklar"a ve 7.4c'ye işlendi; oyun tasarımı §6 ve değişiklik geçmişi güncellendi.
+- 2026-12-05 (5.2): Plandaki tuş takımı JSON'una üç küçük ek: (1) bulmaca düzeyinde opsiyonel `keyLabelStyle`: doluysa
+  oyun her rakam tuşunun değerini tuşun üstüne o overlay stiliyle yazar (ADR 0011/0020: rakamları oyun çizer;
+  tuşları rakamsız çizilmiş görseller için). (2) `RuleParser`'a `parseRect` eklendi: `puzzles/data`, `scene_engine/data`'daki
+  dikdörtgen kodunu import edemiyor (5.8'deki parçalar da kullanır). (3) `assets/dev/presets.json`'a opsiyonel
+  `puzzles` (çözülmüş sayılan bulmacalar; `onSolved`'un verdikleri preset'e ayrıca yazılır). Ayrıca overlay yazısını
+  çizen kod `core/widgets/overlay_text.dart`'a taşındı (sahne overlay'leri ve tuş takımı aynı widget'ı kullanır).
+  Demo şifresi `1742`: villa kapı numarası (17) + kafe kapısındaki yeni numara (42); sırayı kasanın üstündeki
+  "HOME · CAFÉ" plakası söyler. Yanlış kod göstergede bir an yanıp söner, sonra silinir (yeni hane yanıp sönmeyi keser).

@@ -12,6 +12,12 @@
       "nameKey": "item_pill_bottle_name",
       "descriptionKey": "item_pill_bottle_description",
       "iconStyle": "item_pill_bottle"
+    },
+    {
+      "id": "photo_half_a",
+      "nameKey": "item_photo_half_a_name",
+      "descriptionKey": "item_photo_half_a_description",
+      "iconStyle": "item_photo_half"
     }
   ]
 }

@@ -10,14 +10,16 @@ import 'package:detective_dark/features/scene_engine/presentation/widgets/inspec
 import 'package:flutter_test/flutter_test.dart';
 
 import 'acceptance_scenario_market.dart';
+import 'acceptance_scenario_puzzles.dart';
 import 'game_app.dart';
 
-/// The acceptance scenario of phase 1 (plan.md), steps 1–20, played on the
-/// real game screen exactly as a player would: only taps on what is
-/// visible, only checks of what is visible.
+/// The acceptance scenario (plan.md), played on the real game screen
+/// exactly as a player would: only taps on what is visible, only checks of
+/// what is visible.
 ///
 /// Steps 1–11 (the villa) are below; steps 12–20 (the market demo) are in
-/// `acceptance_scenario_market.dart`.
+/// `acceptance_scenario_market.dart`, the steps of phase 5 (puzzles and
+/// the case flow, from 21) in `acceptance_scenario_puzzles.dart`.
 ///
 /// One function, two runners:
 /// - `test/app/game/acceptance_scenario_test.dart` plays it in the headless
@@ -35,6 +37,7 @@ Future<void> playAcceptanceScenario(
 }) async {
   await _playVillaSteps(tester, pointer: pointer);
   await playMarketSteps(tester, pointer: pointer);
+  await playPuzzleSteps(tester, pointer: pointer);
 }
 
 Future<void> _playVillaSteps(

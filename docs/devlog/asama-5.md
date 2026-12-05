@@ -28,3 +28,33 @@
   `SwitchPuzzle` adında **sahte bir alt sınıf** kullandık: iskeleti, üstüne ilk gerçek tür gelmeden doğrulamanın yolu
   budur. Bir de kayıt dersi: `watch()` akışına abone olunca mevcut değer hemen bir kez gelir; "kaç kez kaydedildi"
   sayarken önce o ilk değeri boşaltmak gerekir (son kırık test buydu).
+
+### Adım 5.2 — Rakamlı tuş takımı (2026-12-05)
+- **Ne yaptık:** İlk gerçek bulmaca türü: şifreli kilit. `KeypadPuzzle` tuşları (ızgara veya tek tek), göstergeyi ve
+  çözümü taşır; "bu tuşa basınca ne olur" kuralı (`press`) saf bir metottur: hane ekler, `clear` siler, `enter` dener;
+  `enter` tuşu yoksa hane sayısı çözüme ulaşınca kendiliğinden dener. Girilen haneler `PuzzleCubit`'in geçici
+  durumudur, kaydedilmez. Göstergedeki ve tuşlardaki rakamları oyun çizer (filtrenin altında, overlay stiliyle);
+  tuşlara dokununca kısa bir parlama olur, yanlış kod bir an yanıp söner. Demo: holde bir kasa; şifre `1742` = villa
+  kapı numarası (17) + çarşıdaki kafe kapısının numarası (42); sırayı kasadaki "HOME · CAFÉ" plakası söyler. Kasa
+  açılınca yarım fotoğraf panele, defter (ledger) not defterine gelir; tekrar dokununca yalnızca "boş" repliği.
+- **Neden:** Kilit, bir dedektif oyununun en tanıdık bulmacasıdır ve oyuncudan iki ayrı yerde gördüğü bilgiyi
+  birleştirmesini ister. Rakamları oyunun çizmesi (ADR 0011) cevabın her zaman okunur olmasını garanti eder ve yapay
+  zekâyla üretilecek görsellerde bozuk rakam riskini ortadan kaldırır. Kuralın saf olması (girdi → çıktı, yan etkisiz)
+  onu arayüz olmadan, milisaniyede test etmemizi sağlıyor.
+- **Önemli dosyalar:** `lib/features/puzzles/domain/entities/keypad_puzzle.dart`,
+  `lib/features/puzzles/data/models/keypad_parsing.dart`, `lib/features/puzzles/presentation/widgets/keypad_layers.dart`,
+  `lib/features/puzzles/presentation/cubit/puzzle_cubit.dart` (`pressKey`), `lib/core/widgets/overlay_text.dart`,
+  `lib/core/placeholders/strongbox_painters.dart`, `assets/content/cases/case01/chapters/ch01/puzzles.json`,
+  `test/features/puzzles/keypad_*_test.dart`, `test/helpers/acceptance_scenario_puzzles.dart`.
+- **Telefonda nasıl test edilir:**
+  `flutter run --flavor dev -t lib/main_dev.dart --dart-define-from-file=env/dev.json` → villaya gir, holde sağdaki
+  kasaya dokun → kasanın yakın planı açılır, sol üstte Geri görünür. `1234` + yeşil tuş → göstergede kod yanıp söner,
+  dedektif yorum yapar. Geri → hol. Kasayı tekrar aç, `1742` + yeşil tuş → kasa açılır, yarım fotoğraf panele uçar.
+  Kasaya bir daha dokun → yalnızca "Empty now". Aynısını Windows'ta fareyle dene
+  (`flutter run -d windows -t lib/main_dev.dart --dart-define-from-file=env/dev.json`). Geliştirici menüsündeki
+  "strongbox_solved" preset'i doğrudan kasası açılmış holü yükler.
+- **Öğrenme notu:** **Geçici durum ile kalıcı durumu ayırmak:** "kasa açıldı" kalıcıdır (kayıtta, etki hattından
+  geçer); "göstergede 17 yazıyor" geçicidir (yalnızca cubit'in belleğinde, bulmaca kapanınca silinir). Her şeyi kayda
+  yazmak hem gereksiz disk yazımı hem de "yarım yazılmış şifreyle uygulama kapandı" gibi tuhaf durumlar doğururdu.
+  Bir de **sealed sınıf** dersi: `press` metodu `KeypadTyped` / `KeypadAttempt` / `KeypadUnchanged` döndürür; Dart
+  `switch` bunların hepsini ele almamızı derleme anında zorunlu kılar, böylece "deneme"yi unutmak mümkün olmaz.

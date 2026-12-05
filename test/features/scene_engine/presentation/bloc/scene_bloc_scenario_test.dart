@@ -90,8 +90,9 @@ void main() {
       'villa_hall',
     ]);
     await bloc.tap('desk_paper');
-    // Only the pill bottle is left on the desk (scenario step 12).
-    expect(bloc.hotspotIds, ['pill_bottle']);
+    // Only the pill bottle is left on the desk (scenario step 12); the
+    // strongbox stands in the corner (step 21).
+    expect(bloc.hotspotIds, ['strongbox', 'pill_bottle']);
     expect(bloc.state.visual!.placeholderStyle, 'villa_hall');
 
     // 9. The letter is in the notebook, unread.

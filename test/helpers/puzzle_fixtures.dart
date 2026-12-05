@@ -42,7 +42,7 @@ class SwitchPuzzle extends PuzzleDefinition {
 /// is there only to have a key of the type's own.
 final switchPuzzleParser = PuzzleTypeParser(
   keys: const {'label'},
-  parse: (common, json) {
+  parse: (common, json, _) {
     if (json['label'] is! String) {
       throw const FormatException('"label" must be a string.');
     }

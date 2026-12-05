@@ -13,6 +13,10 @@ abstract final class PlaceholderStyles {
   static const marketSquare = 'market_square';
   static const itemBrassKey = 'item_brass_key';
   static const itemPillBottle = 'item_pill_bottle';
+  static const itemPhotoHalf = 'item_photo_half';
+
+  /// Close-ups that puzzles are played on (ADR 0020).
+  static const strongboxCloseup = 'strongbox_closeup';
 
   /// Objects drawn on top of a scene (hotspot sprites, ADR 0012). They
   /// fill their own small box and have a transparent background.
@@ -20,6 +24,7 @@ abstract final class PlaceholderStyles {
   static const spriteLetter = 'sprite_letter';
   static const spritePillBottle = 'sprite_pill_bottle';
   static const spriteMarketSign = 'sprite_market_sign';
+  static const spriteStrongbox = 'sprite_strongbox';
 
   /// Characters as figures standing in a scene.
   static const silhouettePharmacist = 'silhouette_pharmacist';
@@ -40,10 +45,13 @@ abstract final class PlaceholderStyles {
     marketSquare,
     itemBrassKey,
     itemPillBottle,
+    itemPhotoHalf,
+    strongboxCloseup,
     spriteBrassKey,
     spriteLetter,
     spritePillBottle,
     spriteMarketSign,
+    spriteStrongbox,
     silhouettePharmacist,
     silhouetteCafeOwner,
     portraitPharmacist,

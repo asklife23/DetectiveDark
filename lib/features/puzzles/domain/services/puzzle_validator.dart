@@ -1,3 +1,4 @@
+import 'package:detective_dark/features/puzzles/domain/entities/keypad_puzzle.dart';
 import 'package:detective_dark/features/puzzles/domain/entities/puzzle_definition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/effect.dart';
 import 'package:detective_dark/features/scene_engine/domain/services/content_checks.dart';
@@ -63,6 +64,10 @@ class PuzzleValidator {
       if (puzzle.wrongSay case final wrongSay?) {
         checks.effect('$where / wrongSay', wrongSay);
       }
+      switch (puzzle) {
+        case final KeypadPuzzle keypad:
+          _keypad(checks, where, keypad, styles, reservedBottomStrip);
+      }
       typeChecks?.call(checks, where, puzzle);
 
       if (!checks.openedPuzzleIds.contains(puzzle.id)) {
@@ -71,5 +76,56 @@ class PuzzleValidator {
     }
 
     return checks.issues.sublist(before);
+  }
+
+  /// A keypad (plan 5.2): the code can be typed on its keys, the display
+  /// lies where the player can see it and its styles exist.
+  static void _keypad(
+    ContentChecks checks,
+    String where,
+    KeypadPuzzle keypad,
+    KnownStyleNames styles,
+    double reservedBottomStrip,
+  ) {
+    checks.tapArea(
+      '$where / display',
+      keypad.displayRect,
+      reservedBottomStrip: reservedBottomStrip,
+    );
+    if (!styles.overlayStyles.contains(keypad.displayStyle)) {
+      checks.add(where, 'unknown display style "${keypad.displayStyle}"');
+    }
+    final labelStyle = keypad.keyLabelStyle;
+    if (labelStyle != null && !styles.overlayStyles.contains(labelStyle)) {
+      checks.add(where, 'unknown key label style "$labelStyle"');
+    }
+
+    final seen = <String>{};
+    for (final key in keypad.keys) {
+      if (!seen.add(key.value)) {
+        checks.add(where, 'two keys have the value "${key.value}"');
+      }
+      if (key.types && key.value.length != 1) {
+        checks.add(
+          where,
+          'key "${key.value}" must type one character '
+          '(or be "${KeypadPuzzle.clearValue}" / '
+          '"${KeypadPuzzle.enterValue}")',
+        );
+      }
+    }
+
+    if (keypad.solution.isEmpty) {
+      checks.add(where, 'the solution is empty');
+    }
+    final typing = keypad.typingValues;
+    for (final character in keypad.solution.split('').toSet()) {
+      if (!typing.contains(character)) {
+        checks.add(
+          where,
+          'the solution uses "$character", which no key types',
+        );
+      }
+    }
   }
 }

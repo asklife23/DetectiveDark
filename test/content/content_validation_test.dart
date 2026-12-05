@@ -133,10 +133,15 @@ void main() {
         itemIds: loaded.items.keys,
         noteIds: loaded.notes.keys,
         dialogues: loaded.dialogues.values,
+        puzzleIds: loaded.puzzles.keys,
+        otherEffects: [
+          for (final puzzle in loaded.puzzles.values) ...puzzle.onSolved,
+        ],
       );
     }
 
-    test('every scene, item, note and flag of a preset exists', () async {
+    test('every scene, item, note, flag and puzzle of a preset '
+        'exists', () async {
       final presets = parseDevPresets(
         File(DevPresetSource.path).readAsStringSync(),
       );

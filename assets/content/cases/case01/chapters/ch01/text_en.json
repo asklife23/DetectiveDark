@@ -20,6 +20,7 @@
     "hotspot_villa_road": "Road back to the villa",
     "hotspot_pharmacist": "Figure at the pharmacy window",
     "hotspot_cafe_owner": "Figure outside the café",
+    "hotspot_strongbox": "Strongbox",
 
     "villa_house_number": "17",
     "statue_plaque_inscription": "FIDES ET SILENTIUM",
@@ -27,6 +28,8 @@
     "market_road_sign_text": "VILLA",
     "market_pharmacy_sign_text": "PHARMACY",
     "market_cafe_sign_text": "CAFÉ",
+    "market_cafe_door_number": "42",
+    "strongbox_plate_text": "HOME · CAFÉ",
 
     "say_villa_first_look": "Ashgrove Villa. No lights, no car in the drive. Somebody left in a hurry. Or never left at all.",
     "say_door_locked": "Locked. Of course it is.",
@@ -38,6 +41,10 @@
     "say_pill_bottle_taken": "A pill bottle, half empty, the label torn off. Somebody in town will know whose it was.",
     "say_market_first_look": "The market square. Two lit windows in the whole town, and both of them are watching me.",
     "say_pills_owner_known": "He looked at that bottle a second too long. He knows exactly whose it is.",
+    "say_strongbox_wrong": "The box takes the number and gives nothing back. Wrong.",
+    "say_strongbox_wrong_again": "Not that one.",
+    "say_strongbox_open": "The bolts slide back. A ledger, and half of a photograph. Somebody kept the other half.",
+    "say_strongbox_empty": "Empty now. Whatever it guarded, I have it.",
     "say_stories_do_not_match": "Empty since spring, says one. Coffee every Friday, says the other. One of them is lying to me.",
 
     "item_brass_key_name": "Brass key",
@@ -46,8 +53,14 @@
     "item_pill_bottle_name": "Pill bottle",
     "item_pill_bottle_description": "Brown glass, a torn label, a dozen white pills. It stood on the desk in the villa hall.",
 
+    "item_photo_half_a_name": "Half a photograph",
+    "item_photo_half_a_description": "The left half of a torn photograph: a woman in a light coat. Whoever stood beside her was torn away. It was in the strongbox.",
+
     "note_hall_letter_title": "Unsigned letter",
     "note_hall_letter_body": "You were told what would happen if you kept the ledger.\n\nMidnight. Come alone, and leave the door on the latch.\n\nThere is no signature. The ink is still sharp.",
+
+    "note_strongbox_ledger_title": "Ledger from the strongbox",
+    "note_strongbox_ledger_body": "Columns of small sums, in a careful hand. Every Friday the same entry: \"Café — 12\".\n\nThe last line is dated a week ago and left unfinished.",
 
     "note_person_pharmacist_title": "The pharmacist",
     "note_person_pharmacist_body": "Runs the pharmacy on the market square. Chooses every word before he lets it go.",

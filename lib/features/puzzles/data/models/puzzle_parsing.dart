@@ -1,3 +1,4 @@
+import 'package:detective_dark/features/puzzles/data/models/keypad_parsing.dart';
 import 'package:detective_dark/features/puzzles/domain/entities/puzzle_definition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/effect.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/scene_visual.dart';
@@ -23,7 +24,9 @@ class PuzzleCommon {
 /// A puzzle in JSON is an object whose `type` names its kind. The common
 /// fields are read by [PuzzleParsing]; the rest belongs to the type, which
 /// says here which keys it knows ([keys]) and how to build its definition
-/// from them ([parse], which throws a [FormatException] on a mistake).
+/// from them ([parse], which throws a [FormatException] on a mistake; the
+/// [RuleParser] reads rectangles, pictures and effects the same way the
+/// scene files do).
 class PuzzleTypeParser {
   const PuzzleTypeParser({required this.keys, required this.parse});
 
@@ -31,13 +34,16 @@ class PuzzleTypeParser {
   final PuzzleDefinition Function(
     PuzzleCommon common,
     Map<String, dynamic> json,
+    RuleParser rules,
   )
   parse;
 }
 
 /// The puzzle types of the game, by their name in content. A new type is an
 /// architecture decision (ADR first); its parser is added here.
-const Map<String, PuzzleTypeParser> puzzleTypeParsers = {};
+const Map<String, PuzzleTypeParser> puzzleTypeParsers = {
+  'keypad': keypadPuzzleParser,
+};
 
 /// Reads `puzzles.json` by hand: the keys an entry may have depend on its
 /// `type`, which generated DTOs cannot express.
@@ -105,11 +111,20 @@ abstract final class PuzzleParsing {
                     as Say,
         ),
         json,
+        rules,
       );
     } on FormatException catch (error) {
       throw FormatException('puzzle "$id": ${error.message}');
     }
   }
+
+  /// Throws when [json] has a key outside [known]: a misspelled field in
+  /// content is an error, not a silently ignored key.
+  static void noUnknownKeys(
+    String owner,
+    Map<String, dynamic> json,
+    Set<String> known,
+  ) => _noUnknownKeys(owner, json, known);
 
   static void _noUnknownKeys(
     String owner,

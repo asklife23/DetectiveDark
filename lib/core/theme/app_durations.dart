@@ -47,6 +47,12 @@ abstract final class AppDurations {
   /// The bar opening and shrinking to its button.
   static const chatBarToggle = Duration(milliseconds: 200);
 
+  /// The short flash of light on a pressed key of a keypad puzzle.
+  static const keypadPress = Duration(milliseconds: 220);
+
+  /// A wrong code blinking on the display of a keypad before it goes dark.
+  static const keypadRejectBlink = Duration(milliseconds: 900);
+
   /// How long "press back again to exit" stays armed.
   static const exitConfirmWindow = Duration(seconds: 2);
 }

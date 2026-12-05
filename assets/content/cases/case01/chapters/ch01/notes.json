@@ -8,6 +8,12 @@
       "bodyKey": "note_hall_letter_body"
     },
     {
+      "id": "strongbox_ledger",
+      "category": "document",
+      "titleKey": "note_strongbox_ledger_title",
+      "bodyKey": "note_strongbox_ledger_body"
+    },
+    {
       "id": "person_pharmacist",
       "category": "person",
       "titleKey": "note_person_pharmacist_title",

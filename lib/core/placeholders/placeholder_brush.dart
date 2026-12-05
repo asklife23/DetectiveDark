@@ -28,6 +28,8 @@ abstract final class PlaceholderPalette {
   static const paperShade = Color(0xFF9E957F);
   static const glass = Color(0xFF5C3B22);
   static const black = Color(0xFF000000);
+  static const keyClear = Color(0xFF5A2A26);
+  static const keyEnter = Color(0xFF2E4A34);
 }
 
 /// Drawing helpers that work in fractions of the canvas (0–1), the same

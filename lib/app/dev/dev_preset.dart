@@ -11,6 +11,7 @@ class DevPreset extends Equatable {
     this.itemIds = const [],
     this.noteIds = const [],
     this.flags = const [],
+    this.puzzleIds = const [],
   });
 
   final String id;
@@ -19,8 +20,12 @@ class DevPreset extends Equatable {
   final List<String> noteIds;
   final List<String> flags;
 
+  /// Puzzles that count as solved. Only the mark is set: what solving
+  /// gives (`onSolved`) is listed in the preset like anything else.
+  final List<String> puzzleIds;
+
   @override
-  List<Object?> get props => [id, sceneId, itemIds, noteIds, flags];
+  List<Object?> get props => [id, sceneId, itemIds, noteIds, flags, puzzleIds];
 }
 
 /// Reads the text of `assets/dev/presets.json`.
@@ -57,6 +62,7 @@ const _sceneKey = 'scene';
 const _itemsKey = 'items';
 const _notesKey = 'notes';
 const _flagsKey = 'flags';
+const _puzzlesKey = 'puzzles';
 
 DevPreset _parsePreset(Object? json, int index) {
   final where = 'preset #$index';
@@ -65,7 +71,7 @@ DevPreset _parsePreset(Object? json, int index) {
   }
   _allowKeys(
     json,
-    const {_idKey, _sceneKey, _itemsKey, _notesKey, _flagsKey},
+    const {_idKey, _sceneKey, _itemsKey, _notesKey, _flagsKey, _puzzlesKey},
     where,
   );
   return DevPreset(
@@ -74,6 +80,7 @@ DevPreset _parsePreset(Object? json, int index) {
     itemIds: _strings(json, _itemsKey, where),
     noteIds: _strings(json, _notesKey, where),
     flags: _strings(json, _flagsKey, where),
+    puzzleIds: _strings(json, _puzzlesKey, where),
   );
 }
 

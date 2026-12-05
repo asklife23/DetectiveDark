@@ -1,0 +1,39 @@
+{
+  "formatVersion": 1,
+  "puzzles": [
+    {
+      "id": "hall_strongbox",
+      "type": "keypad",
+      "visual": {
+        "placeholderStyle": "strongbox_closeup",
+        "filterPreset": "interior",
+        "overlays": [
+          {
+            "type": "text",
+            "rect": {"x": 0.41, "y": 0.08, "width": 0.18, "height": 0.04},
+            "textKey": "strongbox_plate_text",
+            "style": "engraved"
+          }
+        ]
+      },
+      "keys": {
+        "rect": {"x": 0.36, "y": 0.30, "width": 0.28, "height": 0.52},
+        "rows": 4,
+        "columns": 3,
+        "values": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "enter"]
+      },
+      "keyLabelStyle": "engraved",
+      "display": {
+        "rect": {"x": 0.39, "y": 0.17, "width": 0.22, "height": 0.08},
+        "style": "brass"
+      },
+      "solution": "1742",
+      "wrongSay": {"first": "say_strongbox_wrong", "then": "say_strongbox_wrong_again"},
+      "onSolved": [
+        {"giveItem": "photo_half_a"},
+        {"addNote": "strongbox_ledger"},
+        {"say": "say_strongbox_open"}
+      ]
+    }
+  ]
+}

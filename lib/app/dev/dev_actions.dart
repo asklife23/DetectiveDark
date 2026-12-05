@@ -59,7 +59,8 @@ class DevActions {
   }
 
   /// Replaces the progress with [preset]: a fresh game that already holds
-  /// the items, notes and flags of the preset, standing in its scene.
+  /// the items, notes, flags and solved puzzles of the preset, standing in
+  /// its scene.
   ///
   /// The things are put into the new progress with the game's own effects
   /// (so a note gets its timestamp like any other), but without announcing
@@ -68,8 +69,12 @@ class DevActions {
     final chapterId =
         content.sceneChapters[preset.sceneId] ??
         content.definition.chapters.first.id;
-    final stocked = _effectApplier.apply(
+    final fresh = preset.puzzleIds.fold(
       _freshProgress(content, chapterId),
+      (progress, puzzleId) => progress.withSolvedPuzzle(puzzleId),
+    );
+    final stocked = _effectApplier.apply(
+      fresh,
       [
         for (final itemId in preset.itemIds) GiveItem(itemId),
         for (final noteId in preset.noteIds) AddNote(noteId),

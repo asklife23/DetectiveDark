@@ -179,5 +179,20 @@
   "devMenuSaveCopied": "Save copied to the clipboard.",
   "@devMenuSaveCopied": {
     "description": "Developer menu: shown after the save game was copied to the clipboard."
+  },
+  "keypadClear": "Clear",
+  "@keypadClear": {
+    "description": "Keypad puzzle: accessibility label of the key that empties the display."
+  },
+  "keypadEnter": "Enter",
+  "@keypadEnter": {
+    "description": "Keypad puzzle: accessibility label of the key that tries the typed code."
+  },
+  "keypadDisplay": "Display: {code}",
+  "@keypadDisplay": {
+    "description": "Keypad puzzle: accessibility label of the display that shows the typed digits.",
+    "placeholders": {
+      "code": {"type": "String", "example": "17"}
+    }
   }
 }

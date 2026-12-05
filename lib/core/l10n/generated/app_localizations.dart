@@ -363,6 +363,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save copied to the clipboard.'**
   String get devMenuSaveCopied;
+
+  /// Keypad puzzle: accessibility label of the key that empties the display.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get keypadClear;
+
+  /// Keypad puzzle: accessibility label of the key that tries the typed code.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get keypadEnter;
+
+  /// Keypad puzzle: accessibility label of the display that shows the typed digits.
+  ///
+  /// In en, this message translates to:
+  /// **'Display: {code}'**
+  String keypadDisplay(String code);
 }
 
 class _AppLocalizationsDelegate

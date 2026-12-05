@@ -147,4 +147,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devMenuSaveCopied => 'Save copied to the clipboard.';
+
+  @override
+  String get keypadClear => 'Clear';
+
+  @override
+  String get keypadEnter => 'Enter';
+
+  @override
+  String keypadDisplay(String code) {
+    return 'Display: $code';
+  }
 }

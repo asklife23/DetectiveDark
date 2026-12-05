@@ -71,6 +71,8 @@ class DevCatalog extends Equatable {
         if (!noteIds.contains(id)) missing('note', id),
       for (final flag in preset.flags)
         if (!flags.contains(flag)) missing('flag', flag),
+      for (final id in preset.puzzleIds)
+        if (!puzzleIds.contains(id)) missing('puzzle', id),
     ];
   }
 

@@ -7,6 +7,14 @@
       "items": ["pill_bottle"],
       "notes": ["hall_letter"],
       "flags": ["front_door_open"]
+    },
+    {
+      "id": "strongbox_solved",
+      "scene": "villa_hall",
+      "items": ["photo_half_a"],
+      "notes": ["hall_letter", "strongbox_ledger"],
+      "flags": ["front_door_open"],
+      "puzzles": ["hall_strongbox"]
     }
   ]
 }

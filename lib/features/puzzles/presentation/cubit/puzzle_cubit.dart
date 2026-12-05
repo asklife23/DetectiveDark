@@ -1,5 +1,6 @@
 import 'package:detective_dark/core/error/result.dart';
 import 'package:detective_dark/features/progress/domain/repositories/progress_repository.dart';
+import 'package:detective_dark/features/puzzles/domain/entities/keypad_puzzle.dart';
 import 'package:detective_dark/features/puzzles/domain/entities/puzzle_definition.dart';
 import 'package:detective_dark/features/puzzles/domain/repositories/puzzle_catalog_repository.dart';
 import 'package:detective_dark/features/puzzles/domain/usecases/report_wrong_attempt.dart';
@@ -12,15 +13,39 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// What the puzzle view shows.
 class PuzzleState extends Equatable {
-  const PuzzleState({this.puzzle});
+  const PuzzleState({
+    this.puzzle,
+    this.typed = '',
+    this.rejected = '',
+    this.wrongAttempts = 0,
+  });
 
   /// The puzzle that is open; null while the view is closed.
   final PuzzleDefinition? puzzle;
 
+  /// Keypad: the code on the display. Never saved; gone when the view
+  /// closes.
+  final String typed;
+
+  /// Keypad: the last code that was tried and did not open the lock. The
+  /// display shows it for a moment after [wrongAttempts] goes up.
+  final String rejected;
+
+  /// How many wrong attempts were made since the view opened.
+  final int wrongAttempts;
+
   bool get isOpen => puzzle != null;
 
+  PuzzleState copyWith({String? typed, String? rejected, int? wrongAttempts}) =>
+      PuzzleState(
+        puzzle: puzzle,
+        typed: typed ?? this.typed,
+        rejected: rejected ?? this.rejected,
+        wrongAttempts: wrongAttempts ?? this.wrongAttempts,
+      );
+
   @override
-  List<Object?> get props => [puzzle];
+  List<Object?> get props => [puzzle, typed, rejected, wrongAttempts];
 }
 
 /// Runs an open puzzle.
@@ -128,6 +153,36 @@ class PuzzleCubit extends Cubit<PuzzleState> {
     _isBusy = false;
     if (result case Failed(:final failure)) {
       if (!isClosed) addError(failure);
+    }
+  }
+
+  /// A key of the open keypad was pressed (plan 5.2). Typing only changes
+  /// the display; a full code (or enter) is tried: the right one solves
+  /// the puzzle, a wrong one empties the display and lets the detective
+  /// comment. Presses while a try is being saved are ignored.
+  Future<void> pressKey(String value) async {
+    final puzzle = state.puzzle;
+    if (puzzle is! KeypadPuzzle || _isBusy) return;
+
+    switch (puzzle.press(state.typed, value)) {
+      case KeypadUnchanged():
+        return;
+      case KeypadTyped(:final typed):
+        emit(state.copyWith(typed: typed));
+      case KeypadAttempt(:final code):
+        emit(state.copyWith(typed: code));
+        if (puzzle.accepts(code)) {
+          await solve();
+        } else {
+          emit(
+            state.copyWith(
+              typed: '',
+              rejected: code,
+              wrongAttempts: state.wrongAttempts + 1,
+            ),
+          );
+          await wrongAttempt();
+        }
     }
   }
 

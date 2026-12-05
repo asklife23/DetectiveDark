@@ -520,7 +520,7 @@ Ayrıntılı tasarım `docs/game_design.md`'dedir; burası koda dökülmüş kur
   - **Uyarılar** testi kırmaz, raporlanır: kullanılmayan metin anahtarı; hedefi mevcut sahnenin çocuğu, ebeveyni veya
     bir kök sahne olmayan `goToScene`; hiçbir `talk` ile açılmayan konuşma; Aşama 5: hiçbir `openPuzzle` ile
     açılmayan bulmaca, `openAccusation`'ı olmayan `accusation`.
-  - `assets/dev/presets.json`'daki her sahne, eşya, not ve bayrak içerikte vardır (dosya diskten okunur).
+  - `assets/dev/presets.json`'daki her sahne, eşya, not, bayrak ve bulmaca içerikte vardır (dosya diskten okunur).
   - `assets/content` altında dosya içeren **her klasör** `pubspec.yaml`'ın asset listesinde tanımlıdır (unutulan klasör
     sessizce eksik içerik demektir; test kırılır).
 

@@ -1,9 +1,9 @@
 // Developer tool, not part of the test suite (it lives outside `test/`).
 //
-// Renders every scene and inspection visual of the game content to a PNG in
-// `build/scene_previews/`, exactly as the game draws it (picture, overlay
-// text, noir filter), with the hotspot rectangles outlined. Use it to check
-// art and hotspot placement without starting the app:
+// Renders every scene, inspection and puzzle visual of the game content to a
+// PNG in `build/scene_previews/`, exactly as the game draws it (picture,
+// overlay text, noir filter), with the hotspot rectangles outlined. Use it
+// to check art and hotspot placement without starting the app:
 //
 //   flutter test tool/render_scenes_test.dart
 import 'dart:io';
@@ -14,6 +14,8 @@ import 'package:detective_dark/core/content/content_paths.dart';
 import 'package:detective_dark/core/content/content_text_scope.dart';
 import 'package:detective_dark/core/content/content_texts.dart';
 import 'package:detective_dark/core/theme/app_theme.dart';
+import 'package:detective_dark/features/puzzles/data/repositories/asset_puzzle_catalog_repository.dart';
+import 'package:detective_dark/features/scene_engine/data/models/codec_rule_parser.dart';
 import 'package:detective_dark/features/scene_engine/data/repositories/asset_scene_content_repository.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/hotspot_definition.dart';
 import 'package:detective_dark/features/scene_engine/domain/entities/scene_visual.dart';
@@ -57,6 +59,10 @@ void main() {
       final content = (await AssetSceneContentRepository(
         source,
       ).loadCase(caseId)).valueOrNull!;
+      final puzzles = (await AssetPuzzleCatalogRepository(
+        source,
+        const CodecRuleParser(),
+      ).loadPuzzles(caseId)).valueOrNull!;
 
       pictures = {
         for (final scene in content.scenes.values) ...{
@@ -71,6 +77,18 @@ void main() {
           'inspection_${inspection.id}': (
             inspection.visual,
             const <HotspotDefinition>[],
+          ),
+        // A puzzle close-up with its tap areas outlined like hotspots.
+        // What the puzzle itself draws (typed digits) needs a running
+        // puzzle and is left out.
+        for (final puzzle in puzzles.values)
+          'puzzle_${puzzle.id}': (
+            puzzle.visual,
+            [
+              for (final MapEntry(key: name, value: rect)
+                  in puzzle.tapAreas.entries)
+                HotspotDefinition(id: name, rect: rect, labelKey: name),
+            ],
           ),
       };
     });
